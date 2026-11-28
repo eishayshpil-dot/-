@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# פתיח — פאנל קוראים לפתיחי ספרים
 
-## Getting Started
+כותבים מעלים פתיח של 3,000–5,000 מילים, 5–8 קוראים אמיתיים קוראים אותו, והכותב/ת מקבל/ת דוח: כמה היו ממשיכים,
+איפה איבדו עניין ומה הרגישו. **שלב 1: פיילוט חינמי בקרדיטים, בלי סליקה.**
 
-First, run the development server:
+## הרצה מקומית
+
+דרישות: Node 20 ומעלה, ו-PostgreSQL 16 מותקן מקומית (`pg_ctlcluster`). לא צריך Docker.
+
+```bash
+npm install
+```
+```bash
+npm run stack:reset
+```
+הפקודה מעלה Postgres, Auth, PostgREST ו-gateway בפורט 54321, יוצרת מסד חדש ומריצה seed. המפתחות נשמרים ב-`.stack/keys.env`.
+
+```bash
+cp .env.example .env.local
+```
+בקובץ `.env.local` צריך למלא את `NEXT_PUBLIC_SUPABASE_ANON_KEY` ואת `SUPABASE_SERVICE_ROLE_KEY` מתוך `.stack/keys.env`, ולהגדיר `NEXT_PUBLIC_DEV_PASSWORD_LOGIN=true`.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+משתמשי דמו (סיסמה `password123`, בכניסת הפיתוח שבמסך הכניסה):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| משתמש | תפקיד |
+|---|---|
+| admin@petach.local | מנהל |
+| noa@petach.local | כותבת. יש לה דוח מלא לדוגמה: "הבית ברחוב הנביאים" |
+| yoav@petach.local | כותב. פתיח אחד בקריאה (3/5), ודוח חלקי |
+| miri@petach.local | כותבת. פתיח בתור ופתיח שנדחה |
+| reader1…12@petach.local | קוראים בז'אנרים שונים |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## בדיקות
+```bash
+npm test
+```
+```bash
+npm run test:db
+```
+```bash
+npm run build && npm run test:e2e
+```
+- `npm test`: בדיקות יחידה ללוגיקת הקרדיטים, לטקסט ולחישוב הדוח.
+- `npm run test:db`: בדיקות RLS ובדיקת זרימה מלאה מול ה-DB. דורש שה-stack רץ.
+- `npm run test:e2e`: הגשה, אישור, 5 קריאות, דוח ומייל, ובדיקת RTL ב-375px ובדסקטופ. כדאי להריץ אחרי `npm run stack:reset`.
 
-## Learn More
+## פריסה ל-Supabase אמיתי
+1. יוצרים פרויקט ומריצים את `supabase/migrations/*.sql` לפי הסדר. **לא** מריצים את `scripts/dev-stack/shim.sql`.
+   אפשר להריץ את `supabase/seed.sql` לסביבת הדגמה.
+2. ב-Auth מפעילים Email (Magic Link) ו-Google, ומגדירים Site URL ו-Redirect `https://<domain>/auth/callback`.
+3. מגדירים משתני סביבה לפי `.env.example`, עם `NEXT_PUBLIC_DEV_PASSWORD_LOGIN=false`.
+4. מגדירים Cron ל-`/api/cron` כל 15 דקות עם `Authorization: Bearer $CRON_SECRET` (קיים `vercel.json`).
+5. מנהל ראשון: `update profiles set role='admin' where email='...'`.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+החלטות טכניות מתועדות ב-`DECISIONS.md`. הנחיות עבודה ל-Claude Code נמצאות ב-`CLAUDE.md`.

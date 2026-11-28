@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
+/* פתיח — notebook & café palette. One accent: earth brown. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fbf7f0;
+  --paper: #fffdf8;
+  --ink: #221e1a;
+  --muted: #6b6259;
+  --line: #e6ddcf;
+  --accent: #8a5432;
+  --accent-ink: #ffffff;
+  --accent-soft: #f3e7da;
+  --ok: #4f6127;
+  --ok-soft: #eef1e2;
+  --warn: #8f5a0b;
+  --warn-soft: #fbf0dc;
+  --danger: #a23b2a;
+  --danger-soft: #f8e5e1;
+  --focus: #8a5432;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: "Heebo Variable", "Heebo", system-ui, sans-serif;
+  --font-serif: "Frank Ruhl Libre", "David", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Skip link (IS 5568 / WCAG 2.4.1) */
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Reading screen */
+.reader-night {
+  --bg: #1b1916;
+  --paper: #23201c;
+  --ink: #e9e1d4;
+  --muted: #a99d8e;
+  --line: #3a352e;
+  --accent: #d79b6c;
+  --accent-ink: #1b1916;
+  --accent-soft: #3a2c21;
+  --focus: #d79b6c;
+}
+
+.reading-text {
+  font-family: var(--font-serif);
+  line-height: 1.85;
+  -webkit-touch-callout: none;
+}
+.reading-text ::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.hl-love { background: color-mix(in srgb, #d9536a 22%, transparent); }
+.hl-confused { background: color-mix(in srgb, #3c7bbf 22%, transparent); }
+.hl-bored { background: color-mix(in srgb, #8a8a8a 28%, transparent); }
+.hl-surprised { background: color-mix(in srgb, #e0a800 30%, transparent); }
+.hl-multi { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+
+@media print {
+  .no-print, .reader-root { display: none !important; }
+  .print-blocked::after { content: "הדפסה של טקסטים בפתיח אינה מותרת."; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
