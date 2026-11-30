@@ -49,11 +49,11 @@ npm run build && npm run test:e2e
 - `npm run test:e2e`: הגשה, אישור, 5 קריאות, דוח ומייל, ובדיקת RTL ב-375px ובדסקטופ. כדאי להריץ אחרי `npm run stack:reset`.
 
 ## פריסה ל-Supabase אמיתי
-1. יוצרים פרויקט ומריצים את `supabase/migrations/*.sql` לפי הסדר. **לא** מריצים את `scripts/dev-stack/shim.sql`.
+1. יוצרים פרויקט ומריצים את `supabase/deploy.sql` (כל המיגרציות בקובץ אחד; מדריך מלא ב-`DEPLOY.md`). **לא** מריצים את `scripts/dev-stack/shim.sql`.
    אפשר להריץ את `supabase/seed.sql` לסביבת הדגמה.
 2. ב-Auth מפעילים Email (Magic Link) ו-Google, ומגדירים Site URL ו-Redirect `https://<domain>/auth/callback`.
 3. מגדירים משתני סביבה לפי `.env.example`, עם `NEXT_PUBLIC_DEV_PASSWORD_LOGIN=false`.
-4. מגדירים Cron ל-`/api/cron` כל 15 דקות עם `Authorization: Bearer $CRON_SECRET` (קיים `vercel.json`).
+4. מגדירים Cron ל-`/api/cron` (ב-`vercel.json`: פעם ביום, כי זה מה שהתוכנית החינמית מאפשרת. להרצה כל 15 דקות: cron-job.org עם `Authorization: Bearer $CRON_SECRET`).
 5. מנהל ראשון: `update profiles set role='admin' where email='...'`.
 
 החלטות טכניות מתועדות ב-`DECISIONS.md`. הנחיות עבודה ל-Claude Code נמצאות ב-`CLAUDE.md`.
