@@ -3,16 +3,18 @@
 -- NOTE: demo texts are shorter than the 3,000-word minimum on purpose (inserted
 -- directly, bypassing create_submission validation) to keep the seed readable.
 
+-- p_email's local part becomes the username (e.g. noa@petach.local → username "noa").
 create or replace function pg_temp.seed_user(p_email text, p_name text, p_birth int, p_read int[], p_write int[])
 returns uuid language plpgsql as $$
-declare uid uuid := gen_random_uuid();
+declare uid uuid := gen_random_uuid(); uname text := split_part(p_email, '@', 1);
 begin
+  p_email := public.auth_email_for(uname);
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
     confirmation_token, recovery_token, email_change_token_new, email_change)
   values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', p_email,
     extensions.crypt('password123', extensions.gen_salt('bf')), now(),
-    '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', p_name),
+    '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', p_name, 'username', uname),
     now() - interval '30 days', now(), '', '', '', '');
   insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
   values (gen_random_uuid(), uid, uid::text, jsonb_build_object('sub', uid::text, 'email', p_email, 'email_verified', true),

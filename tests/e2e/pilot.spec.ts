@@ -1,14 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-
-async function login(page: Page, email: string, signup = false, next?: string) {
-  await page.context().clearCookies();
-  await page.goto(next ? `/login?${next}` : "/login");
-  await page.fill("#dev-email", email);
-  await page.fill("#dev-password", "password123");
-  if (signup) await page.getByLabel("ליצור משתמש חדש אם לא קיים").check();
-  await page.getByTestId("dev-login").getByRole("button", { name: "כניסה" }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
-}
+import { login } from "./helpers";
 
 async function setSetting(page: Page, key: string, value: string) {
   await page.goto("/admin/settings");
@@ -31,7 +22,7 @@ test("invite-only signup with a house-reader bonus", async ({ page }) => {
   expect(code).toMatch(/^HOUSE-/);
 
   // without a code: blocked
-  await login(page, `nocode${Date.now()}@petach.local`, true);
+  await login(page, `nocode${Date.now()}@petach.local`, { signup: true });
   await page.fill("#display_name", "בלי קוד");
   await page.fill("#birth_year", "1990");
   await page.locator('input[name="terms"]').check();
@@ -41,7 +32,7 @@ test("invite-only signup with a house-reader bonus", async ({ page }) => {
   await expect(page.getByText("ההרשמה לפיילוט היא בהזמנה בלבד")).toBeVisible();
 
   // via the invite link: code is prefilled and the bonus lands
-  await login(page, `house${Date.now()}@petach.local`, true, `invite=${code}`);
+  await login(page, `house${Date.now()}`, { signup: true, query: `invite=${code}` });
   await expect(page).toHaveURL(/onboarding\?invite=/);
   await expect(page.locator("#invite_code")).toHaveValue(code);
   await page.fill("#display_name", "קוראת בית");

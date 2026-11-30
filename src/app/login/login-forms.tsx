@@ -1,84 +1,91 @@
 "use client";
-import { useActionState } from "react";
-import { devPasswordLogin, sendMagicLink, signInWithGoogle, verifyEmailCode } from "@/app/actions/auth";
+import { useActionState, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { signIn, signUp } from "@/app/actions/auth";
 import { Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/card";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { Button } from "@/components/ui/button";
+import { PASSWORD_MIN, USERNAME_RULES } from "@/lib/username";
+import { cn } from "@/lib/utils";
 
-export function LoginForms({ next, devLogin, inApp = false }: { next: string; devLogin: boolean; inApp?: boolean }) {
-  const [magic, magicAction] = useActionState(sendMagicLink, null);
-  const [dev, devAction] = useActionState(devPasswordLogin, null);
-  const [code, codeAction] = useActionState(verifyEmailCode, null);
+type Mode = "signin" | "signup";
 
-  if (magic?.ok) {
-    return (
-      <div className="space-y-4">
-        <Alert tone="ok" className="text-base">
-          {inApp ? "שלחנו לך מייל. פותחים אותו בטלפון ולוחצים על הקישור, ואחר כך על ״חזרה לאפליקציה״. אם במייל מופיע קוד בן 6 ספרות, אפשר גם להקליד אותו כאן:" : "שלחנו לך מייל. לוחצים על הקישור שבו. אם במייל מופיע קוד בן 6 ספרות, אפשר גם להקליד אותו כאן:"}
-        </Alert>
-        <form action={codeAction} className="space-y-3" data-testid="code-login">
-          <input type="hidden" name="next" value={next} />
-          <input type="hidden" name="email" value={magic.data?.email ?? ""} />
-          <Field label="קוד מהמייל" htmlFor="code">
-            <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={8} required dir="ltr" className="text-center font-mono text-2xl tracking-[0.4em]" />
-          </Field>
-          {code && !code.ok ? <Alert tone="danger">{code.error}</Alert> : null}
-          <SubmitButton className="w-full" pendingText="בודקים…">כניסה</SubmitButton>
-        </form>
-      </div>
-    );
-  }
+export function LoginForms({ next, invite, initialMode = "signin" }: { next: string; invite?: string; initialMode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(invite ? "signup" : initialMode);
+  const [inState, inAction] = useActionState(signIn, null);
+  const [upState, upAction] = useActionState(signUp, null);
+  const [show, setShow] = useState(false);
+  const [username, setUsername] = useState("");
+  const state = mode === "signin" ? inState : upState;
 
   return (
-    <div className="space-y-6">
-      <form action={magicAction} className="space-y-3">
+    <div>
+      <div role="tablist" aria-label="כניסה או הרשמה" className="mb-6 grid grid-cols-2 rounded-full bg-accent-soft p-1">
+        {(
+          [
+            ["signin", "כניסה"],
+            ["signup", "הרשמה"],
+          ] as const
+        ).map(([m, label]) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            onClick={() => setMode(m)}
+            className={cn("rounded-full py-2 text-base font-semibold transition-colors", mode === m ? "bg-accent text-accent-ink" : "text-accent")}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <form action={mode === "signin" ? inAction : upAction} className="space-y-4" data-testid={mode === "signin" ? "signin-form" : "signup-form"} key={mode}>
         <input type="hidden" name="next" value={next} />
-        <Field label="מייל" htmlFor="email">
-          <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" required dir="ltr" className="text-start" />
+        {invite ? <input type="hidden" name="invite" value={invite} /> : null}
+        <Field label="שם משתמש" htmlFor="username" hint={mode === "signup" ? USERNAME_RULES : undefined}>
+          <Input id="username" name="username" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required maxLength={24} />
         </Field>
-        {magic && !magic.ok ? <Alert tone="danger">{magic.error}</Alert> : null}
-        <SubmitButton className="w-full" pendingText="שולחים…">
-          שלחו לי קישור כניסה
+        <Field label="סיסמה" htmlFor="password" hint={mode === "signup" ? `לפחות ${PASSWORD_MIN} תווים. הדפדפן או הטלפון יזכרו אותה בשבילכם.` : undefined}>
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={show ? "text" : "password"}
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              required
+              minLength={mode === "signup" ? PASSWORD_MIN : undefined}
+              dir="ltr"
+              className="pe-12 text-start"
+            />
+            <button
+              type="button"
+              onClick={() => setShow((s) => !s)}
+              className="absolute inset-y-0 end-0 flex w-12 items-center justify-center text-muted"
+              aria-label={show ? "הסתרת הסיסמה" : "הצגת הסיסמה"}
+            >
+              {show ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+            </button>
+          </div>
+        </Field>
+        {state && !state.ok ? <Alert tone="danger">{state.error}</Alert> : null}
+        <SubmitButton size="lg" className="w-full" pendingText={mode === "signin" ? "נכנסים…" : "יוצרים חשבון…"}>
+          {mode === "signin" ? "כניסה" : "יצירת חשבון"}
         </SubmitButton>
       </form>
 
-      {inApp ? null : (
-        <div className="flex items-center gap-3 text-sm text-muted">
-          <span className="h-px flex-1 bg-line" /> או <span className="h-px flex-1 bg-line" />
-        </div>
-      )}
-
-      {inApp ? null : (
-        <form action={signInWithGoogle}>
-          <input type="hidden" name="next" value={next} />
-          <Button type="submit" variant="outline" className="w-full">
-            כניסה עם Google
-          </Button>
-        </form>
-      )}
-
-      {devLogin ? (
-        <details className="rounded-xl border border-dashed border-line p-4" open>
-          <summary className="cursor-pointer text-sm font-medium text-muted">כניסת פיתוח (סיסמה)</summary>
-          <form action={devAction} className="mt-3 space-y-3" data-testid="dev-login">
-            <input type="hidden" name="next" value={next} />
-            <Field label="מייל" htmlFor="dev-email">
-              <Input id="dev-email" name="email" type="email" required dir="ltr" className="text-start" />
-            </Field>
-            <Field label="סיסמה" htmlFor="dev-password" hint="משתמשי הדמו: password123">
-              <Input id="dev-password" name="password" type="password" required dir="ltr" className="text-start" />
-            </Field>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="signup" className="size-4 accent-[var(--accent)]" /> ליצור משתמש חדש אם לא קיים
-            </label>
-            {dev && !dev.ok ? <Alert tone="danger">{dev.error}</Alert> : null}
-            <SubmitButton variant="soft" className="w-full">
-              כניסה
-            </SubmitButton>
-          </form>
-        </details>
-      ) : null}
+      <p className="mt-5 text-center text-sm text-muted">
+        {mode === "signin" ? (
+          <>
+            עוד אין לכם חשבון?{" "}
+            <button type="button" className="font-semibold text-accent underline" onClick={() => setMode("signup")}>
+              להרשמה
+            </button>
+          </>
+        ) : (
+          "אחרי ההרשמה תישארו מחוברים במכשיר הזה, ולא תצטרכו להיכנס שוב."
+        )}
+      </p>
     </div>
   );
 }

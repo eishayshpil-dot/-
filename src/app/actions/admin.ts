@@ -110,3 +110,17 @@ export async function updateSetting(form: FormData) {
   if (kind !== "bool" && !Number.isFinite(value)) back("/admin/settings", { message: "INVALID" });
   await run(`/admin/settings`, (s) => s.rpc("admin_set_setting", { p_key: key, p_value: value, p_reason: String(form.get("reason") ?? "") || null }), "ההגדרה נשמרה");
 }
+
+/** Username accounts have no email, so an admin issues a temporary password (shown once, never stored). */
+export async function resetUserPassword(_: unknown, form: FormData): Promise<{ ok: boolean; password?: string; error?: string }> {
+  const { supabase } = await requireAdmin();
+  const userId = String(form.get("user_id"));
+  const { error: logError } = await supabase.rpc("admin_log_password_reset", { p_user: userId, p_reason: String(form.get("reason") ?? "") || null });
+  if (logError) return { ok: false, error: parseDbError(logError).message };
+  const { randomBytes } = await import("node:crypto");
+  const password = randomBytes(9).toString("base64url");
+  const { createServiceClient } = await import("@/lib/supabase/service");
+  const { error } = await createServiceClient().auth.admin.updateUserById(userId, { password });
+  if (error) return { ok: false, error: "האיפוס לא הצליח. כדאי לנסות שוב." };
+  return { ok: true, password };
+}

@@ -9,6 +9,7 @@ import { FlashFromQuery, SubmissionStatus } from "@/components/status";
 import { CREDIT_REASON_LABEL, type CreditReason } from "@/lib/credits";
 import { requireAdmin } from "@/lib/session";
 import { formatDate, formatDateTime } from "@/lib/utils";
+import { ResetPassword } from "./reset-password";
 
 export const metadata = { title: "משתמש" };
 
@@ -31,8 +32,8 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
       <FlashFromQuery {...flash} />
       <Link href="/admin/users" className="text-sm text-muted hover:text-ink">→ כל המשתמשים</Link>
       <PageHeader
-        title={u.display_name ?? u.email}
-        subtitle={<span dir="ltr">{u.email}</span>}
+        title={u.display_name ?? u.username ?? "משתמש"}
+        subtitle={u.username ? `שם משתמש: ${u.username}` : undefined}
         action={
           <div className="flex gap-2">
             {u.role === "admin" ? <Badge tone="accent">מנהל</Badge> : null}
@@ -124,6 +125,10 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
               </Field>
               <SubmitButton size="sm" className="w-full" data-testid="adjust-credits">עדכון</SubmitButton>
             </form>
+          </Card>
+          <Card className="space-y-3">
+            <h2 className="font-semibold">שכחו סיסמה?</h2>
+            <ResetPassword userId={u.id} />
           </Card>
           <Card className="space-y-3">
             <h2 className="font-semibold">תפקיד, רמה והשעיה</h2>

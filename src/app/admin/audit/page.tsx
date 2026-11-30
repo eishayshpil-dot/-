@@ -21,6 +21,7 @@ const ACTION: Record<string, string> = {
   "invites.enable": "הפעלת קוד הזמנה",
   "invites.disable": "השבתת קוד הזמנה",
   "settings.update": "שינוי הגדרה",
+  "user.password_reset": "איפוס סיסמה",
 };
 
 export default async function AuditPage() {

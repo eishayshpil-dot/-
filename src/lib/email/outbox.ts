@@ -1,6 +1,7 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { renderEmail } from "./templates";
+import { isInternalEmail } from "@/lib/username";
 
 async function send(to: string, subject: string, text: string) {
   const key = process.env.RESEND_API_KEY;
@@ -32,9 +33,14 @@ export async function processOutbox(limit = 25): Promise<{ sent: number; failed:
   let failed = 0;
   for (const row of rows ?? []) {
     const profile = row.profiles as unknown as { email: string | null; display_name: string | null } | null;
-    const email = profile?.email ? renderEmail(row.template, row.payload as Record<string, unknown>, profile.display_name ?? "") : null;
+    if (!profile?.email || isInternalEmail(profile.email)) {
+      // username accounts have no mailbox — nothing to send
+      await db.from("email_outbox").update({ status: "failed", attempts: 5, last_error: "no email address (username account)" }).eq("id", row.id);
+      continue;
+    }
+    const email = renderEmail(row.template, row.payload as Record<string, unknown>, profile.display_name ?? "");
     try {
-      if (!email || !profile?.email) throw new Error("no recipient or unknown template");
+      if (!email) throw new Error("unknown template");
       await send(profile.email, email.subject, email.text);
       await db.from("email_outbox").update({ status: "sent", sent_at: new Date().toISOString(), attempts: row.attempts + 1 }).eq("id", row.id);
       sent++;

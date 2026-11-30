@@ -77,3 +77,13 @@ export async function fileFlag(_: unknown, form: FormData): Promise<ActionResult
   if (error) return { ok: false, error: parseDbError(error).message };
   return { ok: true };
 }
+
+export async function changePassword(_: unknown, form: FormData): Promise<ActionResult> {
+  const { supabase, user } = await getSession();
+  if (!user) redirect("/login");
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8) return { ok: false, error: "הסיסמה צריכה להיות באורך 8 תווים לפחות." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { ok: false, error: "לא הצלחנו לשנות את הסיסמה. כדאי לנסות שוב." };
+  return { ok: true };
+}

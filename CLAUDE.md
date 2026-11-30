@@ -24,8 +24,8 @@ npm test              # unit (credits, text, report computation)
 npm run test:db       # RLS + RPC flow against local DB (needs stack)
 npm run test:e2e      # full browser flow (needs stack:reset + build/start)
 ```
-Seed accounts (password `password123`, dev password login enabled by `NEXT_PUBLIC_DEV_PASSWORD_LOGIN=true`):
-`admin@petach.local`, writers `noa@ / yoav@ / miri@petach.local`, readers `reader1..12@petach.local`.
+Login is **username + password** (no email; see DECISIONS #37). Seed usernames (password `password123`):
+`admin`, writers `noa`, `yoav`, `miri`, readers `reader1`…`reader12`.
 
 ## Architecture rules
 - **All business logic that touches credits, status or other users' data lives in SQL** (`supabase/migrations/0003_rpc.sql`),

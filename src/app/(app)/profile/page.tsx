@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, PageHeader } from "@/components/ui/card";
 import { requireMember } from "@/lib/session";
 import { ProfileForm } from "./profile-form";
+import { PasswordForm } from "./password-form";
 
 export const metadata = { title: "פרופיל" };
 
@@ -25,7 +26,7 @@ export default async function ProfilePage() {
   ];
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title={profile.display_name ?? "פרופיל"} subtitle={profile.email ?? undefined} />
+      <PageHeader title={profile.display_name ?? "פרופיל"} subtitle={profile.username ? `שם משתמש: ${profile.username}` : undefined} />
       <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label} className="p-4">
@@ -36,6 +37,10 @@ export default async function ProfilePage() {
       </dl>
       <Card>
         <ProfileForm genres={genres ?? []} profile={profile} />
+      </Card>
+      <Card className="mt-6">
+        <h2 className="mb-3 font-display text-xl">סיסמה</h2>
+        <PasswordForm />
       </Card>
       <p className="mt-4 text-sm text-muted">
         קוד הקורא שלך (מופיע בסימן המים): <span dir="ltr" className="font-mono">{profile.reader_code}</span>

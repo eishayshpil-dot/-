@@ -11,7 +11,7 @@ export const metadata = { title: "פתיחים" };
 
 type Row = {
   id: string; title: string; status: string; panel_size: number; readers_completed: number; created_at: string; deadline_at: string | null; word_count: number;
-  genres: { name: string } | null; packages: { name: string } | null; profiles: { display_name: string | null; email: string | null } | null;
+  genres: { name: string } | null; packages: { name: string } | null; profiles: { display_name: string | null; username: string | null } | null;
 };
 
 export default async function AdminSubmissions({ searchParams }: { searchParams: Promise<{ status?: string; genre?: string; package?: string; q?: string }> }) {
@@ -19,7 +19,7 @@ export default async function AdminSubmissions({ searchParams }: { searchParams:
   const sp = await searchParams;
   let query = supabase
     .from("submissions")
-    .select("id, title, status, panel_size, readers_completed, created_at, deadline_at, word_count, genres(name), packages(name), profiles:author_id(display_name, email)")
+    .select("id, title, status, panel_size, readers_completed, created_at, deadline_at, word_count, genres(name), packages(name), profiles:author_id(display_name, username)")
     .order("created_at", { ascending: false })
     .limit(200);
   if (sp.status) query = query.eq("status", sp.status);
@@ -72,7 +72,7 @@ export default async function AdminSubmissions({ searchParams }: { searchParams:
                 <Link href={`/admin/submissions/${s.id}`} className="font-medium text-accent hover:underline">{s.title}</Link>
                 <div className="text-xs text-muted">{s.word_count.toLocaleString("he-IL")} מילים</div>
               </Td>
-              <Td>{s.profiles?.display_name}<div className="text-xs text-muted" dir="ltr">{s.profiles?.email}</div></Td>
+              <Td>{s.profiles?.display_name}<div className="text-xs text-muted">{s.profiles?.username}</div></Td>
               <Td>{s.genres?.name}</Td>
               <Td><SubmissionStatus status={s.status} /></Td>
               <Td>{s.readers_completed}/{s.panel_size}</Td>

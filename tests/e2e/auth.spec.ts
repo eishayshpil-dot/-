@@ -1,45 +1,58 @@
 import { expect, test } from "@playwright/test";
-import fs from "node:fs";
-import path from "node:path";
+import { login } from "./helpers";
 
-const MAIL = path.resolve(".stack/mail");
+test("sign up once with a username, stay signed in, sign in again later", async ({ page, browser }) => {
+  const username = `user${Date.now() % 1e9}`;
+  await login(page, username, { signup: true });
+  await expect(page).toHaveURL(/onboarding/);
 
-function latestCode(email: string, after: number): string | null {
-  if (!fs.existsSync(MAIL)) return null;
-  const files = fs.readdirSync(MAIL).filter((f) => f.includes(email) && Number(f.split("-")[0]) >= after).sort();
-  if (!files.length) return null;
-  const raw = fs.readFileSync(path.join(MAIL, files.at(-1)!), "utf8");
-  const html = raw.replace(/=\r?\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
-  return html.match(/>\s*(\d{6})\s*</)?.[1] ?? null;
-}
+  // the session survives a new tab in the same browser (no login again)
+  const again = await page.context().newPage();
+  await again.goto("/read");
+  await expect(again).toHaveURL(/onboarding/);
 
-test.use({ userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36 PetachAndroid/1.0" });
+  // a taken username is refused
+  const other = await browser.newContext();
+  const p2 = await other.newPage();
+  await p2.goto("/login?mode=signup");
+  await p2.locator("#username").fill(username.toUpperCase());
+  await p2.locator("#password").fill("password123");
+  await p2.getByRole("button", { name: "יצירת חשבון" }).click();
+  await expect(p2.getByText("שם המשתמש הזה כבר תפוס")).toBeVisible();
 
-test("inside the Android app: sign in with the 6-digit email code (no Google button)", async ({ page }) => {
-  const email = `app${Date.now()}@petach.local`;
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "כניסה עם Google" })).toHaveCount(0);
-  const sent = Date.now() - 1000;
-  await page.fill("#email", email);
-  await page.getByRole("button", { name: "שלחו לי קישור כניסה" }).click();
-  await expect(page.getByTestId("code-login")).toBeVisible();
-
-  await page.fill("#code", "000000");
-  await page.getByTestId("code-login").getByRole("button", { name: "כניסה" }).click();
-  await expect(page.getByText("הקוד שגוי או שפג תוקפו")).toBeVisible();
-
-  let code: string | null = null;
-  await expect.poll(() => (code = latestCode(email, sent)), { timeout: 10_000 }).not.toBeNull();
-  await page.fill("#code", code!);
-  await page.getByTestId("code-login").getByRole("button", { name: "כניסה" }).click();
-  await page.waitForURL(/onboarding/);
+  // wrong password, then the right one
+  await p2.getByRole("tab", { name: "כניסה" }).click();
+  await p2.locator("#username").fill(username);
+  await p2.locator("#password").fill("wrong-password");
+  await p2.getByRole("button", { name: "כניסה" }).click();
+  await expect(p2.getByText("שם המשתמש או הסיסמה שגויים")).toBeVisible();
+  await p2.locator("#password").fill("password123");
+  await p2.getByRole("button", { name: "כניסה" }).click();
+  await p2.waitForURL(/onboarding|read/);
+  await other.close();
 });
 
-test.describe("email link opened in the phone browser (login started in the app)", () => {
-  test.use({ userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36" });
-  test("offers a button that hands the code back to the app", async ({ page }) => {
-    await page.goto("/auth/callback?code=abc123&next=/write");
-    await expect(page).toHaveURL(/\/auth\/open-app/);
-    await expect(page.getByTestId("open-app")).toHaveAttribute("href", "petach://auth?code=abc123&next=%2Fwrite");
-  });
+test("Hebrew usernames work and invalid ones are explained", async ({ page }) => {
+  await page.goto("/login?mode=signup");
+  await page.locator("#username").fill("עם רווח");
+  await page.locator("#password").fill("password123");
+  await page.getByRole("button", { name: "יצירת חשבון" }).click();
+  await expect(page.getByText("בלי רווחים").first()).toBeVisible();
+  await login(page, `נועה${Date.now() % 1e6}`, { signup: true });
+  await expect(page).toHaveURL(/onboarding/);
+});
+
+test("admin can issue a temporary password", async ({ page }) => {
+  await login(page, "admin");
+  await page.goto("/admin/users?q=reader12");
+  await page.getByRole("link", { name: "נדב" }).click();
+  await page.getByRole("button", { name: "יצירת סיסמה זמנית" }).click();
+  const temp = (await page.getByTestId("temp-password").textContent())!;
+  expect(temp.length).toBeGreaterThan(8);
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await page.locator("#username").fill("reader12");
+  await page.locator("#password").fill(temp);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.waitForURL(/read/);
 });

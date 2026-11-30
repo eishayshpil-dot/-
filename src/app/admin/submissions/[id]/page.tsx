@@ -19,11 +19,11 @@ export default async function AdminSubmission({ params, searchParams }: { params
   const { supabase } = await requireAdmin();
   const { data: s } = await supabase
     .from("submissions")
-    .select("*, genres(name), packages(name), profiles:author_id(id, display_name, email)")
+    .select("*, genres(name), packages(name), profiles:author_id(id, display_name, username)")
     .eq("id", id)
     .maybeSingle();
   if (!s) notFound();
-  const author = s.profiles as { id: string; display_name: string; email: string };
+  const author = s.profiles as { id: string; display_name: string; username: string | null };
 
   const [{ data: assignments }, { data: paragraphs }, { data: logs }, { data: candidates }] = await Promise.all([
     supabase
@@ -33,7 +33,7 @@ export default async function AdminSubmission({ params, searchParams }: { params
       .order("claimed_at"),
     supabase.from("submission_paragraphs").select("idx, body").eq("submission_id", id).order("idx").limit(3),
     supabase.from("access_logs").select("id, action, ip, created_at, profiles:user_id(display_name)").eq("submission_id", id).order("created_at", { ascending: false }).limit(50),
-    supabase.from("profiles").select("id, display_name, email, read_genres").is("suspended_at", null).neq("id", s.author_id).order("display_name").limit(500),
+    supabase.from("profiles").select("id, display_name, username, read_genres").is("suspended_at", null).neq("id", s.author_id).order("display_name").limit(500),
   ]);
   const taken = new Set((assignments ?? []).filter((a) => a.status === "claimed" || a.status === "completed").map((a) => (a.profiles as unknown as { id: string }).id));
   const eligible = (candidates ?? []).filter((c) => !taken.has(c.id));
@@ -150,7 +150,7 @@ export default async function AdminSubmission({ params, searchParams }: { params
                     <option value="">בחירה…</option>
                     {eligible.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.display_name ?? c.email} {c.read_genres.includes(s.genre_id) ? "★" : ""}
+                        {c.display_name ?? c.username} {c.read_genres.includes(s.genre_id) ? "★" : ""}
                       </option>
                     ))}
                   </Select>

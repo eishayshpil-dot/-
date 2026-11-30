@@ -1,19 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { login } from "./helpers";
 import { Client } from "pg";
 
 const DB = process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/petach";
 // Thriller readers from supabase/seed.sql
 const READERS = ["reader1", "reader2", "reader4", "reader5", "reader6"].map((r) => `${r}@petach.local`);
-
-async function login(page: Page, email: string, signup = false) {
-  await page.context().clearCookies();
-  await page.goto("/login");
-  await page.fill("#dev-email", email);
-  await page.fill("#dev-password", "password123");
-  if (signup) await page.getByLabel("ליצור משתמש חדש אם לא קיים").check();
-  await page.getByTestId("dev-login").getByRole("button", { name: "כניסה" }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
-}
 
 function opening(words: number) {
   const s = "הרכבת האחרונה יצאה מתחנת הלב בדיוק כשהבנתי שהמזוודה שלי נשארה על הרציף ובתוכה המכתב שאמא ביקשה שאשרוף".split(" ");
@@ -30,11 +21,11 @@ function opening(words: number) {
 
 test("writer submits, 5 readers read, report opens and writer is emailed", async ({ page }) => {
   const title = `מבחן קצה ${Date.now()}`;
-  const writerEmail = `writer${Date.now()}@petach.local`;
+  const writerEmail = `writer${Date.now()}`;
 
   // ── writer: sign up, onboard, submit (from a phone viewport)
   const started = Date.now();
-  await login(page, writerEmail, true);
+  await login(page, writerEmail, { signup: true });
   await expect(page).toHaveURL(/onboarding/);
   await page.fill("#display_name", "כותבת בדיקה");
   await page.fill("#birth_year", "1990");
@@ -140,7 +131,8 @@ test("writer submits, 5 readers read, report opens and writer is emailed", async
   );
   await db.end();
   expect(rows[0].status).toBe("report_ready");
-  expect(rows[0].email_status).toBe("sent");
+  // username accounts have no mailbox: the notification is queued, then skipped
+  expect(rows[0].email_status).toBe("failed");
 
   await login(page, writerEmail);
   await page.goto(`/write/${submissionId}/report`);

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 export type Profile = {
   id: string;
   email: string | null;
+  username: string | null;
   display_name: string | null;
   role: "member" | "admin";
   reader_level: "new" | "active" | "verified" | "lead";

@@ -21,8 +21,8 @@ const STEPS = [
 
 export default async function Home() {
   const { user } = await getSession();
-  const writeHref = user ? "/write/new" : "/login?next=/write/new";
-  const readHref = user ? "/read" : "/login?next=/read";
+  const writeHref = user ? "/write/new" : "/login?mode=signup";
+  const readHref = user ? "/read" : "/login?mode=signup";
   return (
     <>
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">

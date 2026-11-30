@@ -1,15 +1,14 @@
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
 import { Alert, Card } from "@/components/ui/card";
-import { headers } from "next/headers";
 import { getSession } from "@/lib/session";
 import { LoginForms } from "./login-forms";
 import { DeskBackdrop, ManuscriptStack } from "@/components/art/illustrations";
 
 export const metadata = { title: "כניסה" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; invite?: string }> }) {
-  const { next: rawNext = "/read", error, invite } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; invite?: string; mode?: string }> }) {
+  const { next: rawNext = "/read", error, invite, mode } = await searchParams;
   const next = invite ? `/onboarding?invite=${encodeURIComponent(invite)}` : rawNext;
   const { user } = await getSession();
   if (user) redirect(next.startsWith("/") ? next : "/read");
@@ -23,15 +22,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <Logo />
         <h1 className="mt-4 font-display text-3xl">ברוכים הבאים</h1>
-        <p className="mt-2 text-muted">כניסה או הרשמה, בלי סיסמה. נשלח לכם קישור למייל.</p>
+        <p className="mt-2 text-muted">שם משתמש וסיסמה, פעם אחת. אחר כך נשארים מחוברים.</p>
       </div>
       <Card className="p-6">
         {error ? (
           <Alert tone="danger" className="mb-4">
-            {error === "link" ? "הקישור פג או כבר נוצל. אפשר לבקש קישור חדש." : "ההתחברות לא הצליחה. כדאי לנסות שוב."}
+            ההתחברות לא הצליחה. כדאי לנסות שוב.
           </Alert>
         ) : null}
-        <LoginForms next={next} devLogin={process.env.NEXT_PUBLIC_DEV_PASSWORD_LOGIN === "true"} inApp={(await headers()).get("user-agent")?.includes("PetachAndroid") ?? false} />
+        <LoginForms next={next} invite={invite} initialMode={mode === "signup" ? "signup" : "signin"} />
       </Card>
       <p className="mt-6 text-center text-xs leading-relaxed text-muted">
         בהמשך ההרשמה נבקש לאשר את התקנון ואת התחייבות הסודיות. הפיילוט פתוח לקוראים מגיל 18.

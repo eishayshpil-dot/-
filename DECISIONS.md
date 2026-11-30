@@ -89,3 +89,12 @@ Decisions taken where the spec was open. Newest last.
     shadow); actions are pills. One orchestrated motion: the ribbon dropping into the hero manuscript. Original line
     illustrations (`components/art/illustrations.tsx`) instead of stock photos. Copy rewritten without slash-gender forms
     (plural, nouns, infinitives); readers in reports are "קריאה 1…N". Questionnaire is one question per screen.
+37. **Login = username + password, chosen once; no email at all** (owner's request). Sessions persist on the device
+    (Supabase refresh-token cookie), so people sign in once. A password is required — a username alone would let anyone
+    who knows the name read unpublished texts. Supabase Auth still needs an email, so each username maps to an internal
+    address `u-<hex(utf8(lower(username)))>@u.petach.app` (`src/lib/username.ts` = `public.auth_email_for()`); signups are
+    auto-confirmed and nothing is ever mailed there (the outbox skips these). Usernames: 3–24 chars, Hebrew/English
+    letters, digits, `. _ -`, unique case-insensitively (`profiles.username`). Forgotten password: an admin issues a
+    one-time temporary password from the user's admin page (logged as `user.password_reset`); users change it in their
+    profile. Magic link, email code, Google sign-in and the APK email hand-off (#31, #35) were removed — the Android app
+    now signs in directly inside the WebView. Email notifications are effectively off for username accounts.
