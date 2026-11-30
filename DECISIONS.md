@@ -71,3 +71,14 @@ Decisions taken where the spec was open. Newest last.
     6-digit code. Supabase email templates in `supabase/email-templates/` must include `{{ .Token }}`.
 32. **Local SMTP sink** (`scripts/dev-stack/smtp-sink.mjs`) captures GoTrue emails into `.stack/mail/` so the real
     email-code flow is covered by E2E (`tests/e2e/auth.spec.ts`).
+33. **Production:** https://petach-two.vercel.app (Vercel project `petach`, deployed from this repo with the Vercel CLI —
+    the Vercel account isn't linked to GitHub yet, so pushes don't auto-deploy). Supabase project `petach`
+    (ref `hudyosltgjlydfrgtiiu`, Frankfurt, free plan). Vercel Authentication protection disabled so the site is public.
+34. **Next.js 15.5.29**: Vercel refused 15.5.4 (known vulnerability). Remaining `npm audit` item is in Next's bundled
+    postcss and only fixed in Next 16 (major upgrade, deferred).
+35. **Supabase free plan can't edit email templates without custom SMTP**, so production emails carry only the link
+    (no 6-digit code), and the default sender only delivers to the Supabase organization's members. Login from the
+    Android app therefore uses a hand-off: the link opens in the browser → `/auth/callback` can't exchange the code
+    (the PKCE verifier lives in the app's WebView) → `/auth/open-app` shows "חזרה לאפליקציה" → `petach://auth?code=…`
+    → the app loads `/auth/callback?code=…` and completes the login. **Before the pilot: configure custom SMTP**
+    (e.g. Resend with a verified domain) — then upload `supabase/email-templates/*` and the code login works too.

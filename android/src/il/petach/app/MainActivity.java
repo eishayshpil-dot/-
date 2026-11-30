@@ -110,6 +110,12 @@ public class MainActivity extends Activity {
 
     private String startUrl(Intent intent) {
         Uri data = intent != null ? intent.getData() : null;
+        if (data != null && "petach".equals(data.getScheme()) && "auth".equals(data.getHost())) {
+            String code = data.getQueryParameter("code");
+            String next = data.getQueryParameter("next");
+            if (next == null || !next.startsWith("/") || next.startsWith("//")) next = "/read";
+            return baseUrl + "/auth/callback?code=" + Uri.encode(code == null ? "" : code) + "&next=" + Uri.encode(next);
+        }
         if (data != null && sameHost(data)) return data.toString();
         return baseUrl + "/read";
     }

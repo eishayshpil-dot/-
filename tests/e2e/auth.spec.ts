@@ -21,7 +21,7 @@ test("inside the Android app: sign in with the 6-digit email code (no Google but
   await expect(page.getByRole("button", { name: "כניסה עם Google" })).toHaveCount(0);
   const sent = Date.now() - 1000;
   await page.fill("#email", email);
-  await page.getByRole("button", { name: "שלחו לי קוד כניסה" }).click();
+  await page.getByRole("button", { name: "שלחו לי קישור כניסה" }).click();
   await expect(page.getByTestId("code-login")).toBeVisible();
 
   await page.fill("#code", "000000");
@@ -33,4 +33,13 @@ test("inside the Android app: sign in with the 6-digit email code (no Google but
   await page.fill("#code", code!);
   await page.getByTestId("code-login").getByRole("button", { name: "כניסה" }).click();
   await page.waitForURL(/onboarding/);
+});
+
+test.describe("email link opened in the phone browser (login started in the app)", () => {
+  test.use({ userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36" });
+  test("offers a button that hands the code back to the app", async ({ page }) => {
+    await page.goto("/auth/callback?code=abc123&next=/write");
+    await expect(page).toHaveURL(/\/auth\/open-app/);
+    await expect(page.getByTestId("open-app")).toHaveAttribute("href", "petach://auth?code=abc123&next=%2Fwrite");
+  });
 });

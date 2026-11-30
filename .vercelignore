@@ -1,0 +1,10 @@
+.env*
+!.env.example
+.stack
+.next
+node_modules
+android/build
+test-results
+playwright-report
+*.jks
+*.keystore

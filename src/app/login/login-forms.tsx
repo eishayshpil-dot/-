@@ -15,7 +15,7 @@ export function LoginForms({ next, devLogin, inApp = false }: { next: string; de
     return (
       <div className="space-y-4">
         <Alert tone="ok" className="text-base">
-          {inApp ? "שלחנו לך מייל עם קוד כניסה בן 6 ספרות. מקלידים אותו כאן:" : "שלחנו לך מייל. אפשר ללחוץ על הקישור שבו, או להקליד כאן את הקוד בן 6 הספרות:"}
+          {inApp ? "שלחנו לך מייל. פותחים אותו בטלפון ולוחצים על הקישור, ואחר כך על ״חזרה לאפליקציה״. אם במייל מופיע קוד בן 6 ספרות, אפשר גם להקליד אותו כאן:" : "שלחנו לך מייל. לוחצים על הקישור שבו. אם במייל מופיע קוד בן 6 ספרות, אפשר גם להקליד אותו כאן:"}
         </Alert>
         <form action={codeAction} className="space-y-3" data-testid="code-login">
           <input type="hidden" name="next" value={next} />
@@ -39,7 +39,7 @@ export function LoginForms({ next, devLogin, inApp = false }: { next: string; de
         </Field>
         {magic && !magic.ok ? <Alert tone="danger">{magic.error}</Alert> : null}
         <SubmitButton className="w-full" pendingText="שולחים…">
-          {inApp ? "שלחו לי קוד כניסה" : "שלחו לי קישור כניסה"}
+          שלחו לי קישור כניסה
         </SubmitButton>
       </form>
 
