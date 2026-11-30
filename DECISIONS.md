@@ -64,7 +64,7 @@ Decisions taken where the spec was open. Newest last.
     name/value isn't reliably forwarded to server actions.
 29. **Public share link for reports was rejected** for now: it would expose unpublished text and scores.
 30. **Android APK = WebView shell around the deployed site** (`android/`), built without Gradle from Ubuntu packages
-    (only API 23 is available offline → targetSdk 23: fine for sideloading, not for Play; use PWABuilder/Bubblewrap or a
+    (compiled against API 23, the only platform available offline, but **targetSdk 34** — Android 15+ refuses to install targetSdk < 24; the app uses no newer APIs; activity is `exported` as required from 31; use PWABuilder/Bubblewrap or a
     Gradle rebuild for the store). The server-rendered app can't be bundled offline. `FLAG_SECURE` blocks screenshots.
 31. **Email OTP code login** added next to the magic link: inside the APK the email link opens in the browser (session would
     land there), and Google blocks OAuth in WebViews — so the APK (UA `PetachAndroid`) hides Google and asks for the
