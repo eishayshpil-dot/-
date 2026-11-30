@@ -5,6 +5,7 @@ import { Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { FlashFromQuery, SubmissionStatus } from "@/components/status";
 import { requireMember } from "@/lib/session";
 import { formatDate, timeLeft } from "@/lib/utils";
+import { ManuscriptStack } from "@/components/art/illustrations";
 
 export const metadata = { title: "הפתיחים שלי" };
 
@@ -39,7 +40,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
       />
       <FlashFromQuery ok={deleted ? "הפתיח נמחק, כולל הטקסט." : undefined} />
       {rows.length === 0 ? (
-        <EmptyState title="עוד לא הגשת פתיח" action={<Button asChild><Link href="/write/new">להגיש את הפתיח הראשון</Link></Button>}>
+        <EmptyState title="עוד לא הגשתם פתיח" art={<ManuscriptStack />} action={<Button asChild><Link href="/write/new">להגיש את הפתיח הראשון</Link></Button>}>
           הגשה ראשונה עלינו. אחרי שהפאנל יקרא, תקבלו דוח עם כל מה שהקוראים הרגישו.
         </EmptyState>
       ) : (
@@ -50,9 +51,9 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
                 <Card className="transition-colors hover:border-accent/50">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <h2 className="font-serif text-xl font-bold">{s.title}</h2>
+                      <h2 className="font-display text-2xl">{s.title}</h2>
                       <p className="mt-0.5 text-sm text-muted">
-                        {s.genres?.name} · הוגש ב-{formatDate(s.created_at)}
+                        {s.genres?.name}, הוגש ב-{formatDate(s.created_at)}
                       </p>
                     </div>
                     <SubmissionStatus status={s.status} />
@@ -70,7 +71,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
                       </div>
                     </div>
                   ) : null}
-                  {s.status === "report_ready" ? <p className="mt-3 text-sm font-medium text-accent">לצפייה בדוח ←</p> : null}
+                  {s.status === "report_ready" ? <p className="mt-3 text-sm font-semibold text-accent">לצפייה בדוח</p> : null}
                 </Card>
               </Link>
             </li>

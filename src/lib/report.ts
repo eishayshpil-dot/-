@@ -9,7 +9,7 @@ export const RATING_LABEL: Record<RatingKey, string> = {
   hook: "ההוק",
   voice: "הקול",
   clarity: "הבהירות",
-  protagonist: "הגיבור/ה",
+  protagonist: "הדמות הראשית",
   pace: "הקצב",
 };
 
@@ -117,7 +117,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const clean = (s: unknown) => (typeof s === "string" ? s.trim() : "");
 
 export function readerLabel(i: number): string {
-  return `קורא/ת ${i + 1}`;
+  return `קריאה ${i + 1}`;
 }
 
 export function computeReport(input: ReportInput): Report {

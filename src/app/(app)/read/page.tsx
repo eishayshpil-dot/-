@@ -7,6 +7,8 @@ import { FlashFromQuery } from "@/components/status";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getSettings, requireMember } from "@/lib/session";
 import { readingMinutes } from "@/lib/text";
+import { Ribbon } from "@/components/ribbon";
+import { OpenBook } from "@/components/art/illustrations";
 import { formatDate, timeLeft } from "@/lib/utils";
 
 export const metadata = { title: "תור הקריאה" };
@@ -41,16 +43,17 @@ export default async function ReadPage({ searchParams }: { searchParams: Promise
 
       {active.length ? (
         <section aria-labelledby="active-h" className="mb-8">
-          <h2 id="active-h" className="mb-3 text-lg font-semibold">
+          <h2 id="active-h" className="mb-3 font-display text-2xl">
             בקריאה עכשיו
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {active.map((a) => (
               <li key={a.id}>
-                <Card className="border-accent/40">
-                  <h3 className="font-serif text-lg font-bold">{a.submissions?.title}</h3>
+                <Card className="relative ps-10">
+                  <span className="absolute -top-1 start-4"><Ribbon height={64} width={12} /></span>
+                  <h3 className="font-display text-lg">{a.submissions?.title}</h3>
                   <p className="mt-1 text-sm text-muted">
-                    המקום שמור לך {timeLeft(a.expires_at)} · נקרא {a.max_scroll_pct}%
+                    המקום שמור לכם {timeLeft(a.expires_at)}. קראתם {a.max_scroll_pct}% מהטקסט.
                   </p>
                   <Button asChild size="sm" className="mt-3">
                     <Link href={`/read/${a.id}`}>להמשיך לקרוא</Link>
@@ -63,25 +66,23 @@ export default async function ReadPage({ searchParams }: { searchParams: Promise
       ) : null}
 
       <section aria-labelledby="queue-h">
-        <h2 id="queue-h" className="mb-3 text-lg font-semibold">
+        <h2 id="queue-h" className="mb-3 font-display text-2xl">
           מחכים לקוראים
         </h2>
         {!adult ? (
           <EmptyState title="הקריאה בפאנל פתוחה מגיל 18">אפשר לעדכן שנת לידה בפרופיל.</EmptyState>
         ) : queue.length === 0 ? (
-          <EmptyState title="התור ריק כרגע" action={<Button asChild variant="outline"><Link href="/profile">להוסיף ז׳אנרים</Link></Button>}>
+          <EmptyState title="התור ריק כרגע" art={<OpenBook />} action={<Button asChild variant="outline"><Link href="/profile">להוסיף ז׳אנרים</Link></Button>}>
             אין כרגע פתיחים בז׳אנרים שבחרת. כדאי להוסיף עוד ז׳אנרים או לחזור מחר.
           </EmptyState>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2" data-testid="queue">
             {queue.map((q) => (
               <li key={q.submission_id}>
-                <Card className="flex h-full flex-col">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-serif text-xl font-bold">{q.title}</h3>
-                    <Badge tone="accent">{q.genre_name}</Badge>
-                  </div>
-                  {q.blurb ? <p className="mt-2 text-sm leading-relaxed text-muted">{q.blurb}</p> : null}
+                <Card className="relative flex h-full flex-col overflow-hidden pt-7">
+                  <Badge tone="accent" className="self-start">{q.genre_name}</Badge>
+                  <h3 className="mt-3 font-display text-2xl leading-tight">{q.title}</h3>
+                  {q.blurb ? <p className="mt-2 font-serif text-base leading-relaxed text-ink/85">{q.blurb}</p> : null}
                   <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                     <li className="flex items-center gap-1">
                       <Clock className="size-4" aria-hidden /> כ-{readingMinutes(q.word_count)} דק׳
@@ -93,11 +94,11 @@ export default async function ReadPage({ searchParams }: { searchParams: Promise
                       <Users className="size-4" aria-hidden /> {q.open_slots === 1 ? "מקום אחרון" : `${q.open_slots} מקומות`}
                     </li>
                   </ul>
-                  <p className="mt-1 text-xs text-muted">יעד: {formatDate(q.deadline_at)}</p>
+                  <p className="mt-1 text-xs text-muted">פתוח לקריאה עד {formatDate(q.deadline_at)}</p>
                   <form action={claimSubmission} className="mt-auto pt-4">
                     <input type="hidden" name="submission_id" value={q.submission_id} />
                     <SubmitButton className="w-full" pendingText="שומרים לך מקום…">
-                      אני לוקח/ת
+                      לקחת לקריאה
                     </SubmitButton>
                   </form>
                 </Card>
@@ -108,8 +109,8 @@ export default async function ReadPage({ searchParams }: { searchParams: Promise
       </section>
 
       {done.length ? (
-        <section aria-labelledby="done-h" className="mt-10">
-          <h2 id="done-h" className="mb-3 text-lg font-semibold">
+        <section aria-labelledby="done-h" className="mt-12">
+          <h2 id="done-h" className="mb-3 font-display text-2xl">
             קראת לאחרונה
           </h2>
           <ul className="divide-y divide-line rounded-2xl border border-line bg-paper">

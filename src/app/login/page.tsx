@@ -4,6 +4,7 @@ import { Alert, Card } from "@/components/ui/card";
 import { headers } from "next/headers";
 import { getSession } from "@/lib/session";
 import { LoginForms } from "./login-forms";
+import { DeskBackdrop, ManuscriptStack } from "@/components/art/illustrations";
 
 export const metadata = { title: "כניסה" };
 
@@ -13,10 +14,16 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { user } = await getSession();
   if (user) redirect(next.startsWith("/") ? next : "/read");
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-      <div className="mb-8 text-center">
+    <main id="main" className="relative flex min-h-dvh flex-col justify-center overflow-hidden px-4 py-10">
+      <DeskBackdrop />
+      <div className="relative mx-auto w-full max-w-md">
+      <div className="mb-6 text-center">
+        <div className="mx-auto mb-4 w-28 text-accent">
+          <ManuscriptStack />
+        </div>
         <Logo />
-        <p className="mt-3 text-muted">כניסה או הרשמה. אין צורך בסיסמה.</p>
+        <h1 className="mt-4 font-display text-3xl">ברוכים הבאים</h1>
+        <p className="mt-2 text-muted">כניסה או הרשמה, בלי סיסמה. נשלח לכם קישור למייל.</p>
       </div>
       <Card className="p-6">
         {error ? (
@@ -29,6 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <p className="mt-6 text-center text-xs leading-relaxed text-muted">
         בהמשך ההרשמה נבקש לאשר את התקנון ואת התחייבות הסודיות. הפיילוט פתוח לקוראים מגיל 18.
       </p>
+      </div>
     </main>
   );
 }

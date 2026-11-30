@@ -47,7 +47,7 @@ Seed accounts (password `password123`, dev password login enabled by `NEXT_PUBLI
 ## Conventions
 - Server Components by default; server actions in `src/app/actions/*`; client components suffixed by usage (`*-form.tsx`).
 - RTL: use logical utilities (`ms-/me-/ps-/pe-/start-/end-`, `text-start`). `dir="ltr"` only for emails/codes/IPs.
-- Copy: warm, personal, gender-inclusive Hebrew ("קוראים יקרים", "כותב/ת"). Placeholders for legal text are marked `[PLACEHOLDER]`.
+- Copy: warm, personal, gender-inclusive Hebrew without slash forms: plural ("אתם", "הכותבים"), nouns or infinitives ("לקחת לקריאה"). Design tokens and rules: DECISIONS.md #36. Placeholders for legal text are marked `[PLACEHOLDER]`.
 - Accessibility (WCAG 2.1 AA / IS 5568): real inputs behind custom chips (`sr-only peer`), labels on every field,
   visible focus, skip link, `aria-live` for counters/toasts, reduced-motion respected.
 - Every new table: enable RLS + policies in a migration; add a DB test in `tests/db` for anything security-relevant.

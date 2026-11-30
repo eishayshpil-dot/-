@@ -16,8 +16,8 @@ export function ProfileForm({ genres, profile }: { genres: Genre[]; profile: { d
       <Field label="שנת לידה" htmlFor="birth_year">
         <Input id="birth_year" name="birth_year" type="number" defaultValue={profile.birth_year ?? ""} required className="w-36" />
       </Field>
-      <GenrePicker name="read_genres" genres={genres} defaultValue={profile.read_genres} legend="ז׳אנרים שאני אוהב/ת לקרוא" hint="בלי בחירה, יוצגו פתיחים מכל הז׳אנרים." />
-      <GenrePicker name="write_genres" genres={genres} defaultValue={profile.write_genres} legend="ז׳אנרים שאני כותב/ת" />
+      <GenrePicker name="read_genres" genres={genres} defaultValue={profile.read_genres} legend="ז׳אנרים לקריאה" hint="בלי בחירה, יוצגו פתיחים מכל הז׳אנרים." />
+      <GenrePicker name="write_genres" genres={genres} defaultValue={profile.write_genres} legend="ז׳אנרים לכתיבה" />
       {state?.ok ? <Alert tone="ok">נשמר.</Alert> : null}
       {state && !state.ok ? <Alert tone="danger">{state.error}</Alert> : null}
       <SubmitButton>שמירה</SubmitButton>

@@ -24,10 +24,10 @@ export default async function QuestionnairePage({ params }: { params: Promise<{ 
   return (
     <main id="main" className="mx-auto max-w-xl px-4 py-8">
       <Link href={`/read/${id}`} className="text-sm text-muted hover:text-ink">
-        → חזרה לטקסט
+        חזרה לטקסט
       </Link>
-      <h1 className="mt-3 font-serif text-3xl font-bold">כמה שאלות על ״{sub.title}״</h1>
-      <p className="mt-2 text-muted">התשובות אנונימיות. הכותב/ת לא יידע/תדע מי כתב מה. כנות עדינה היא המתנה הכי טובה.</p>
+      <h1 className="mt-3 font-display text-3xl">כמה שאלות על ״{sub.title}״</h1>
+      <p className="mt-2 text-muted">התשובות אנונימיות. הכותבים לא יידעו מי כתב מה. כנות עדינה היא המתנה הכי טובה.</p>
       <div className="mt-6">
         <QuestionnaireForm assignmentId={id} schema={(tpl as { schema: TemplateSchema }).schema} keyQuestion={sub.key_question} minNote={settings.minNoteChars} />
       </div>

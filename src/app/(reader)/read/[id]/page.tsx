@@ -44,12 +44,12 @@ export default async function ReadingPage({ params, searchParams }: { params: Pr
       <Shell>
         <Card className="space-y-4">
           <ShieldCheck className="size-8 text-accent" aria-hidden />
-          <h1 className="font-serif text-2xl font-bold">לפני שמתחילים: {sub?.title}</h1>
+          <h1 className="font-display text-2xl">לפני שמתחילים: {sub?.title}</h1>
           <p className="text-muted">
-            {sub?.genres?.name} · כ-{readingMinutes(sub?.word_count ?? 0)} דקות קריאה · המקום שמור לך {timeLeft(a.expires_at)}
+            {sub?.genres?.name}, כ-{readingMinutes(sub?.word_count ?? 0)} דקות קריאה. המקום שמור לכם {timeLeft(a.expires_at)}.
           </p>
           <p className="leading-relaxed">
-            הטקסט הזה הוא עבודה שעוד לא פורסמה, והכותב/ת סומכים עליכם. כל מסך מסומן בקוד הקורא האישי שלכם (<span dir="ltr" className="font-mono">{profile.reader_code}</span>),
+            הטקסט הזה הוא עבודה שעוד לא פורסמה, והכותבים סומכים עליכם. כל מסך מסומן בקוד הקורא האישי שלכם (<span dir="ltr" className="font-mono">{profile.reader_code}</span>),
             וכל פתיחה של הטקסט נרשמת.
           </p>
           {error ? <Alert tone="danger">{error}</Alert> : null}
@@ -57,10 +57,10 @@ export default async function ReadingPage({ params, searchParams }: { params: Pr
             <input type="hidden" name="assignment_id" value={a.id} />
             <label className="flex items-start gap-3 rounded-xl border border-line bg-bg p-4 text-sm leading-relaxed">
               <input type="checkbox" name="agree" required className="mt-1 size-5 shrink-0 accent-[var(--accent)]" />
-              <span>אני מתחייב/ת לא להעתיק, לצלם, לשמור, לשתף או לפרסם את הטקסט או חלקים ממנו, ולהשתמש בו רק כדי לתת משוב במסגרת פתיח.</span>
+              <span>התחייבות: לא להעתיק, לצלם, לשמור, לשתף או לפרסם את הטקסט או חלקים ממנו, ולהשתמש בו רק כדי לתת משוב במסגרת פתיח.</span>
             </label>
             <SubmitButton size="lg" className="w-full">
-              מאשר/ת, אפשר להתחיל לקרוא
+              אישור והתחלת קריאה
             </SubmitButton>
           </form>
         </Card>
@@ -95,7 +95,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main id="main" className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-4 py-10">
       <Link href="/read" className="mb-4 text-sm text-muted hover:text-ink">
-        → לתור הקריאה
+        חזרה לתור הקריאה
       </Link>
       {children}
     </main>

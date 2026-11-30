@@ -29,8 +29,8 @@ export function OnboardingForm({ genres, defaultName, next, welcomeCredits, invi
       <label className="flex items-start gap-3 rounded-xl border border-line bg-paper p-4 text-sm leading-relaxed">
         <input type="checkbox" name="terms" required className="mt-1 size-5 shrink-0 accent-[var(--accent)]" />
         <span>
-          קראתי ואני מסכים/ה ל<Link href="/terms" target="_blank" className="text-accent underline">תקנון</Link> ול
-          <Link href="/privacy" target="_blank" className="text-accent underline">מדיניות הפרטיות</Link>. אני מתחייב/ת לשמור בסודיות כל טקסט שאקרא כאן, לא להעתיק, לצלם, לשתף
+          הסכמה ל<Link href="/terms" target="_blank" className="text-accent underline">תקנון</Link> ול
+          <Link href="/privacy" target="_blank" className="text-accent underline">מדיניות הפרטיות</Link>, והתחייבות לשמור בסודיות כל טקסט שאקרא כאן: לא להעתיק, לצלם, לשתף
           או לפרסם אותו, ולא לפרסם ביקורות בתשלום על ספרים שקראתי במסגרת השירות.
         </span>
       </label>

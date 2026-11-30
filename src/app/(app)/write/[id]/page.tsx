@@ -31,7 +31,7 @@ export default async function SubmissionPage({ params, searchParams }: { params:
   return (
     <div className="mx-auto max-w-2xl">
       <FlashFromQuery ok={created ? "הפתיח הוגש. נעדכן אותך במייל בכל שלב." : undefined} error={error} />
-      <PageHeader title={s.title} subtitle={`${s.genres?.name ?? ""} · ${s.word_count.toLocaleString("he-IL")} מילים · הוגש ב-${formatDate(s.created_at)}`} action={<SubmissionStatus status={s.status} />} />
+      <PageHeader title={s.title} subtitle={`${s.genres?.name ?? ""}, ${s.word_count.toLocaleString("he-IL")} מילים, הוגש ב-${formatDate(s.created_at)}`} action={<SubmissionStatus status={s.status} />} />
 
       {s.status === "rejected" ? (
         <Alert tone="danger" className="mb-4">

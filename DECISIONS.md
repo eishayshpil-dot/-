@@ -82,3 +82,10 @@ Decisions taken where the spec was open. Newest last.
     (the PKCE verifier lives in the app's WebView) → `/auth/open-app` shows "חזרה לאפליקציה" → `petach://auth?code=…`
     → the app loads `/auth/callback?code=…` and completes the login. **Before the pilot: configure custom SMTP**
     (e.g. Resend with a verified domain) — then upload `supabase/email-templates/*` and the code login works too.
+36. **Visual redesign: "הסימנייה" (the bookmark).** Replaced the generic cream/serif/clay look. Tokens in `globals.css`:
+    draft paper `#F3F5F2` (+ subtle paper grain), ink `#1D2B2A`, bookcloth green `#1E5B53` for actions, ribbon red
+    `#C62E46` only where readers stopped, highlighter `#FFD84D` only for reader highlights. Type: Suez One (display),
+    IBM Plex Sans Hebrew (UI), Frank Ruhl Libre only for manuscript text. Surfaces are "sheets" (3px radius, stacked-page
+    shadow); actions are pills. One orchestrated motion: the ribbon dropping into the hero manuscript. Original line
+    illustrations (`components/art/illustrations.tsx`) instead of stock photos. Copy rewritten without slash-gender forms
+    (plural, nouns, infinitives); readers in reports are "קריאה 1…N". Questionnaire is one question per screen.

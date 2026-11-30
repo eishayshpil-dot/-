@@ -17,8 +17,8 @@ export function ModeSwitch() {
   return (
     <nav aria-label="מצב" className="hidden rounded-full border border-line bg-paper p-1 sm:flex">
       {[
-        { href: "/write", label: "אני כותב/ת", key: "write" },
-        { href: "/read", label: "אני קורא/ת", key: "read" },
+        { href: "/write", label: "כתיבה", key: "write" },
+        { href: "/read", label: "קריאה", key: "read" },
       ].map((m) => (
         <Link
           key={m.key}

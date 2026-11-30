@@ -13,6 +13,9 @@ export function QuestionnaireForm({ assignmentId, schema, keyQuestion, minNote }
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [step, setStep] = useState(0);
+  const visible = schema.questions.filter((q) => !(q.type === "key_question" && !keyQuestion));
+  const last = step === visible.length - 1;
 
   useEffect(() => {
     try {
@@ -32,12 +35,27 @@ export function QuestionnaireForm({ assignmentId, schema, keyQuestion, minNote }
 
   const set = (id: string, v: unknown) => setValues((x) => ({ ...x, [id]: v }));
 
+  const errorsFor = (ids: string[]) => {
+    const all = validateAnswers(schema, values, { keyQuestion, minNote });
+    return Object.fromEntries(Object.entries(all).filter(([k]) => ids.includes(k)));
+  };
+
+  const goNext = () => {
+    const errs = errorsFor([visible[step].id]);
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setStep((n) => Math.min(n + 1, visible.length - 1));
+    window.scrollTo({ top: 0 });
+  };
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!last) return goNext();
     const errs = validateAnswers(schema, values, { keyQuestion, minNote });
     setErrors(errs);
     if (Object.keys(errs).length) {
-      document.getElementById(`q-${Object.keys(errs)[0]}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const first = visible.findIndex((q) => errs[q.id]);
+      if (first >= 0) setStep(first);
       return;
     }
     setServerError(null);
@@ -53,26 +71,37 @@ export function QuestionnaireForm({ assignmentId, schema, keyQuestion, minNote }
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
-      {schema.questions.map((q, n) => {
-        if (q.type === "key_question" && !keyQuestion) return null;
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
+      <div aria-live="polite">
+        <div className="mb-2 flex justify-between text-sm text-muted">
+          <span>
+            שאלה {step + 1} מתוך {visible.length}
+          </span>
+          {step > 0 ? (
+            <button type="button" onClick={() => setStep((n) => n - 1)} className="underline">
+              לשאלה הקודמת
+            </button>
+          ) : null}
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="התקדמות בשאלון" aria-valuemin={1} aria-valuemax={visible.length} aria-valuenow={step + 1}>
+          <div className="h-full bg-accent transition-[width]" style={{ width: `${((step + 1) / visible.length) * 100}%` }} />
+        </div>
+      </div>
+      {visible.map((q, n) => {
         const err = errors[q.id];
-        const label = q.type === "key_question" ? `השאלה של הכותב/ת: ${keyQuestion}` : q.label;
+        const label = q.type === "key_question" ? `שאלה מהכותבים: ${keyQuestion}` : q.label;
         const core = q.id === "continue";
         return (
-          <Card key={q.id} id={`q-${q.id}`} className={cn(core && "border-accent/50", err && "border-danger")}>
+          <Card key={q.id} id={`q-${q.id}`} className={cn("ruled", n !== step && "hidden", err && "border-s-4 border-ribbon")}>
             <fieldset aria-invalid={!!err} aria-describedby={err ? `e-${q.id}` : undefined}>
-              <legend className={cn("mb-3 font-semibold", core && "font-serif text-xl")}>
-                <span className="me-2 text-sm text-muted">{n + 1}.</span>
-                {label}
-              </legend>
+              <legend className={cn("mb-5 font-display text-2xl leading-snug", core && "text-3xl")}>{label}</legend>
 
               {q.type === "choice" ? (
                 <div className="grid grid-cols-3 gap-2">
                   {q.options.map((o) => (
                     <label key={o.value} className="cursor-pointer">
                       <input type="radio" name={q.id} value={o.value} checked={values[q.id] === o.value} onChange={() => set(q.id, o.value)} className="peer sr-only" />
-                      <span className="flex h-12 items-center justify-center rounded-xl border border-line bg-bg text-base peer-checked:border-accent peer-checked:bg-accent peer-checked:text-accent-ink peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-[var(--focus)]">
+                      <span className="flex h-14 items-center justify-center rounded-full border-2 border-line bg-paper text-lg font-semibold peer-checked:border-accent peer-checked:bg-accent peer-checked:text-accent-ink peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-[var(--focus)]">
                         {o.label}
                       </span>
                     </label>
@@ -142,9 +171,9 @@ export function QuestionnaireForm({ assignmentId, schema, keyQuestion, minNote }
         );
       })}
       {serverError ? <Alert tone="danger">{serverError}</Alert> : null}
-      {Object.keys(errors).length ? <Alert tone="danger">יש {Object.keys(errors).length} שאלות שצריך להשלים.</Alert> : null}
+      
       <Button type="submit" size="lg" className="w-full" disabled={pending} aria-busy={pending}>
-        {pending ? "שולחים…" : "שליחה וקבלת קרדיט"}
+        {pending ? "שולחים…" : last ? "שליחה וקבלת קרדיט" : "לשאלה הבאה"}
       </Button>
     </form>
   );

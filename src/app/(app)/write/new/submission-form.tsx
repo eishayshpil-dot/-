@@ -164,11 +164,11 @@ export function SubmissionForm({ genres, packages, balance, minWords, maxWords, 
         <div id="word-count" aria-live="polite" className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className={cn("font-semibold", limit === "ok" ? "text-ok" : words > 0 ? "text-warn" : "text-muted")}>
             {words.toLocaleString("he-IL")} מילים
-            {limit === "too_short" && words > 0 ? ` · חסרות עוד ${(minWords - words).toLocaleString("he-IL")}` : ""}
-            {limit === "too_long" ? ` · ${(words - maxWords).toLocaleString("he-IL")} מעל המקסימום` : ""}
+            {limit === "too_short" && words > 0 ? `, חסרות עוד ${(minWords - words).toLocaleString("he-IL")}` : ""}
+            {limit === "too_long" ? `, ${(words - maxWords).toLocaleString("he-IL")} מעל המקסימום` : ""}
           </span>
           <span className="text-muted">
-            {paragraphs.length} פסקאות · כ-{readingMinutes(words)} דק׳ קריאה · טווח: {minWords.toLocaleString("he-IL")}–{maxWords.toLocaleString("he-IL")}
+            {paragraphs.length} פסקאות, כ-{readingMinutes(words)} דקות קריאה. הטווח: {minWords.toLocaleString("he-IL")}–{maxWords.toLocaleString("he-IL")}
           </span>
         </div>
         <Hint>כל שורה חדשה נחשבת לפסקה. כך הקוראים יוכלו לסמן בדיוק איפה איבדו עניין.</Hint>
@@ -184,7 +184,7 @@ export function SubmissionForm({ genres, packages, balance, minWords, maxWords, 
 
       {/* Step 3 — question & package */}
       <Card className={cn("space-y-5", step !== 2 && "hidden")}>
-        <Field label="השאלה אחת שהכי חשוב לכם לדעת (לא חובה)" htmlFor="key_question" hint="לדוגמה: ״האם הגיבורה אמינה?״ כל קורא/ת יענו עליה בסוף השאלון.">
+        <Field label="השאלה אחת שהכי חשוב לכם לדעת (לא חובה)" htmlFor="key_question" hint="לדוגמה: ״האם הגיבורה אמינה?״ הקוראים יענו עליה בסוף השאלון.">
           <Input id="key_question" name="key_question" maxLength={300} />
         </Field>
         <fieldset>
@@ -194,7 +194,7 @@ export function SubmissionForm({ genres, packages, balance, minWords, maxWords, 
               <label key={p.id} className={cn("cursor-pointer rounded-xl border p-4 transition-colors", pkgId === p.id ? "border-accent bg-accent-soft" : "border-line bg-paper")}>
                 <input type="radio" name="package_id" value={p.id} checked={pkgId === p.id} onChange={() => setPkgId(p.id)} className="sr-only" />
                 <span className="block font-semibold">{p.panel_size} קוראים</span>
-                <span className="block text-sm text-muted">{p.credit_cost} קרדיטים · עד 7 ימים</span>
+                <span className="block text-sm text-muted">{p.credit_cost} קרדיטים, דוח תוך 7 ימים</span>
               </label>
             ))}
           </div>
@@ -224,7 +224,7 @@ export function SubmissionForm({ genres, packages, balance, minWords, maxWords, 
 
         <label className="flex items-start gap-3 text-sm leading-relaxed">
           <input type="checkbox" name="nda" required className="mt-1 size-5 shrink-0 accent-[var(--accent)]" />
-          <span>הטקסט שלי, ואני מאשר/ת לשלוח אותו לקריאה של {pkg?.panel_size ?? 5} קוראים שהתחייבו לסודיות.</span>
+          <span>אישור: הטקסט שלי, ומותר לשלוח אותו לקריאה של {pkg?.panel_size ?? 5} קוראים שהתחייבו לסודיות.</span>
         </label>
 
         {state && !state.ok ? (

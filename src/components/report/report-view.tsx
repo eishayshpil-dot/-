@@ -19,9 +19,9 @@ export function ReportView({ r, input, canRate, backHref = "/write" }: { r: Retu
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <Link href={backHref} className="text-sm text-muted hover:text-ink">
-          → חזרה
+          חזרה
         </Link>
-        <PageHeader title={r.title} subtitle={`דוח הפאנל · ${r.genre} · ${formatDate(input.submission.report_ready_at)}`} />
+        <PageHeader title={r.title} subtitle={`דוח הפאנל, ${r.genre}, ${formatDate(input.submission.report_ready_at)}`} />
       </div>
 
       {r.partial ? (
@@ -36,8 +36,8 @@ export function ReportView({ r, input, canRate, backHref = "/write" }: { r: Retu
       </div>
 
       {r.keyQuestion ? (
-        <section className="rounded-2xl border border-line bg-paper p-6">
-          <h2 className="text-lg font-semibold">השאלה שלך: {r.keyQuestion}</h2>
+        <section className="sheet p-6 sm:p-8">
+          <h2 className="font-display text-xl">השאלה שלכם: {r.keyQuestion}</h2>
           <ul className="mt-3 space-y-2">
             {r.readers
               .filter((x) => x.key_answer)
@@ -55,8 +55,8 @@ export function ReportView({ r, input, canRate, backHref = "/write" }: { r: Retu
 
       <div className="grid gap-6 md:grid-cols-3">
         {lists.map((l) => (
-          <section key={l.title} className="rounded-2xl border border-line bg-paper p-5">
-            <h2 className="font-semibold">{l.title}</h2>
+          <section key={l.title} className="sheet ruled p-5">
+            <h2 className="font-display text-lg">{l.title}</h2>
             {l.hint ? <p className="text-xs text-muted">{l.hint}</p> : null}
             <ul className="mt-3 space-y-2 text-sm">
               {l.items.filter(Boolean).map((t, i) => (

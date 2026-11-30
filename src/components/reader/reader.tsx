@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { REACTIONS, segmentParagraph, type Reaction } from "@/lib/report";
 import { cn } from "@/lib/utils";
 import { Watermark } from "./watermark";
+import { Ribbon } from "@/components/ribbon";
 
 type Highlight = { id: string; paragraph_idx: number; start_offset: number; end_offset: number; reaction: Reaction; note: string | null };
 type Pending = { idx: number; start: number; end: number; quote: string; top: number };
@@ -114,7 +115,7 @@ export function Reader(props: {
       const k = e.key.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && ["c", "x", "p", "s", "a"].includes(k)) {
         e.preventDefault();
-        if (k !== "a") flash("העתקה, שמירה והדפסה חסומות כדי לשמור על הטקסט של הכותב/ת.");
+        if (k !== "a") flash("העתקה, שמירה והדפסה חסומות כדי לשמור על הטקסט של הכותבים.");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -197,7 +198,7 @@ export function Reader(props: {
         setDropoffState(prev);
         flash(res.error);
       } else {
-        flash(idx === null ? "הסימון הוסר" : prev === null ? `סימנו: איבדת עניין בפסקה ${idx + 1}` : `הסימון הועבר לפסקה ${idx + 1}`);
+        flash(idx === null ? "הסימנייה הוסרה" : prev === null ? `הנחתם סימנייה בפסקה ${idx + 1}` : `הסימנייה עברה לפסקה ${idx + 1}`);
       }
     });
   };
@@ -219,7 +220,7 @@ export function Reader(props: {
           <Link href="/read" className="inline-flex size-10 items-center justify-center rounded-full hover:bg-accent-soft" aria-label="חזרה לתור">
             <ArrowRight className="size-5" aria-hidden />
           </Link>
-          <h1 className="min-w-0 flex-1 truncate font-serif text-lg font-bold">{props.title}</h1>
+          <h1 className="min-w-0 flex-1 truncate font-display text-lg">{props.title}</h1>
           <div className="flex items-center gap-1" role="group" aria-label="גודל גופן">
             <Button variant="ghost" size="icon" onClick={() => setSize((s) => Math.max(0, s - 1))} disabled={size === 0} aria-label="הקטנת גופן">
               <Minus aria-hidden />
@@ -238,7 +239,7 @@ export function Reader(props: {
       </header>
 
       <main id="main" className="relative mx-auto max-w-2xl px-5 pb-40 pt-8">
-        <p className="mb-6 rounded-xl bg-accent-soft px-4 py-3 text-sm leading-relaxed">
+        <p className="mb-8 rounded-lg border-s-4 border-accent bg-accent-soft px-4 py-3 font-sans text-sm leading-relaxed">
           קוראים יקרים, קראו כמו שהייתם קוראים ספר בחנות. כשאתם מרגישים שאיבדתם עניין, לחצו על <strong>״כאן איבדתי עניין״</strong>. אפשר גם לסמן משפט ולהגיב עליו.
         </p>
         <div
@@ -262,14 +263,19 @@ export function Reader(props: {
             );
             const isDrop = dropoff === p.idx;
             return (
-              <div key={p.idx} className={cn("relative mb-5", isDrop && "rounded-lg outline outline-2 outline-offset-4 outline-danger/60")}>
+              <div key={p.idx} className="relative mb-5">
                 {isDrop ? (
-                  <div className="mb-2 flex items-center gap-2 font-sans text-sm text-danger" data-testid="dropoff-marker">
-                    <Flag className="size-4" aria-hidden /> כאן איבדתי עניין
-                    <button type="button" onClick={() => applyDropoff(null)} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs underline" aria-label="הסרת סימון הנטישה">
-                      <X className="size-3" aria-hidden /> להסיר
-                    </button>
-                  </div>
+                  <>
+                    <span className="absolute -top-3 bottom-0 -start-4 sm:-start-7">
+                      <Ribbon height={0} width={12} drop className="!h-full" />
+                    </span>
+                    <div className="mb-2 flex items-center gap-2 font-sans text-sm font-semibold text-ribbon" data-testid="dropoff-marker">
+                      כאן הנחתי את הספר
+                      <button type="button" onClick={() => applyDropoff(null)} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-normal underline" aria-label="הסרת הסימנייה">
+                        <X className="size-3" aria-hidden /> להסיר
+                      </button>
+                    </div>
+                  </>
                 ) : null}
                 <p data-pidx={p.idx}>
                   {segs.map((s, i) => {
@@ -294,9 +300,9 @@ export function Reader(props: {
           })}
         </div>
 
-        <div className="mt-10 rounded-2xl border border-line bg-paper p-6 text-center font-sans">
-          <p className="font-serif text-xl">סוף הפתיח</p>
-          <p className="mt-1 text-sm text-muted">עוד כמה שאלות קצרות, וזהו. התשובות שלכם הן מה שהכותב/ת יקבל/תקבל.</p>
+        <div className="sheet ruled mt-12 p-6 text-center font-sans">
+          <p className="font-display text-2xl">סוף הפתיח</p>
+          <p className="mt-1 text-sm text-muted">עוד כמה שאלות קצרות, וזהו. התשובות שלכם הן מה שיגיע לכותבים.</p>
           <Button asChild size="lg" className="mt-4">
             <Link href={`/read/${assignmentId}/questionnaire`} onClick={() => void saveProgress(assignmentId, Math.max(maxPct.current, 100), secondsAcc.current)}>
               לשאלון
@@ -332,7 +338,7 @@ export function Reader(props: {
           <div className="mx-auto flex max-w-sm items-center justify-between gap-3 rounded-2xl border border-line bg-paper p-3 text-sm shadow-lg">
             <span>
               {REACTIONS[active.reaction].emoji} {REACTIONS[active.reaction].label}
-              {active.note ? ` · ${active.note}` : ""}
+              {active.note ? `: ${active.note}` : ""}
             </span>
             <div className="flex gap-1">
               <Button size="sm" variant="ghost" onClick={() => deleteHighlight(active.id)}>
@@ -349,8 +355,8 @@ export function Reader(props: {
       {/* Drop-off bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3 font-sans">
-          <Button onClick={markDropoff} variant={dropoff === null ? "outline" : "soft"} className="flex-1" data-testid="dropoff-button">
-            <Flag aria-hidden /> {dropoff === null ? "כאן איבדתי עניין" : "להעביר את הסימון לכאן"}
+          <Button onClick={markDropoff} className="flex-1 bg-ribbon text-white hover:brightness-110" data-testid="dropoff-button">
+            <Flag aria-hidden /> {dropoff === null ? "כאן איבדתי עניין" : "להעביר את הסימנייה לכאן"}
           </Button>
           {progress >= 90 ? (
             <Button asChild>

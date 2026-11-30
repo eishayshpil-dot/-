@@ -18,7 +18,7 @@ export function validateAnswers(
   for (const q of schema.questions) {
     const v = values[q.id];
     if (q.type === "key_question") {
-      if (ctx.keyQuestion && !String(v ?? "").trim()) errors[q.id] = "חסרה תשובה לשאלה של הכותב/ת.";
+      if (ctx.keyQuestion && !String(v ?? "").trim()) errors[q.id] = "חסרה תשובה לשאלה מהכותבים.";
       continue;
     }
     if (q.type === "choice") {

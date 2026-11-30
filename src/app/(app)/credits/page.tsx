@@ -21,7 +21,7 @@ export default async function CreditsPage() {
       <Card className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm text-muted">היתרה שלך</p>
-          <p className="font-serif text-5xl font-bold" data-testid="balance">
+          <p className="font-display text-5xl" data-testid="balance">
             {profile.credit_balance}
           </p>
         </div>
@@ -39,14 +39,14 @@ export default async function CreditsPage() {
           </Button>
         </div>
       </Card>
-      <h2 className="mb-3 text-lg font-semibold">היסטוריה</h2>
+      <h2 className="mb-3 font-display text-2xl">היסטוריה</h2>
       <ul className="divide-y divide-line rounded-2xl border border-line bg-paper">
         {(tx ?? []).map((t) => (
           <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
               <p className="font-medium">{CREDIT_REASON_LABEL[t.reason as CreditReason]}</p>
               <p className="truncate text-sm text-muted">
-                {t.note ? `${t.note} · ` : ""}
+                {t.note ? `${t.note}, ` : ""}
                 {formatDateTime(t.created_at)}
               </p>
             </div>

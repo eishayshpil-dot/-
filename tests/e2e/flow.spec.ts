@@ -88,10 +88,10 @@ test("writer submits, 5 readers read, report opens and writer is emailed", async
     await page.goto("/read");
     const card = page.getByTestId("queue").locator("li", { hasText: title });
     await expect(card).toBeVisible();
-    await card.getByRole("button", { name: "אני לוקח/ת" }).click();
+    await card.getByRole("button", { name: "לקחת לקריאה" }).click();
     await page.waitForURL(/\/read\/[0-9a-f-]+$/);
     await page.locator('input[name="agree"]').check();
-    await page.getByRole("button", { name: /מאשר\/ת/ }).click();
+    await page.getByRole("button", { name: "אישור והתחלת קריאה" }).click();
     await expect(page.getByTestId("reading-text")).toBeVisible();
     await expect(page.getByTestId("watermark")).toBeAttached();
 
@@ -112,10 +112,17 @@ test("writer submits, 5 readers read, report opens and writer is emailed", async
     }
 
     await page.goto(page.url() + "/questionnaire");
+    const next = () => page.getByRole("button", { name: "לשאלה הבאה" }).click();
     await page.locator("#q-continue").getByText(i < 3 ? "כן" : "לא", { exact: true }).click();
-    for (const k of ["ההוק", "הקול", "הבהירות", "הגיבור/ה", "הקצב"]) await page.locator("label", { has: page.getByLabel(`${k}: ${(i % 5) + 1}`, { exact: true }) }).click();
+    await next();
+    for (const k of ["ההוק", "הקול", "הבהירות", "הדמות הראשית", "הקצב"]) await page.locator("label", { has: page.getByLabel(`${k}: ${(i % 5) + 1}`, { exact: true }) }).click();
+    await next();
     await page.fill("#in-about", "על אדם שמאבד מזוודה ומוצא את עצמו");
+    await next();
+    await next(); // strongest (optional)
+    await next(); // weakest (optional)
     await page.fill("#in-key_answer", "כן, בעיקר בסוף");
+    await next();
     await page.fill("#in-note", "הפתיחה מעניינת והקצב טוב ברוב הזמן, אבל באמצע הרגשתי שהטקסט חוזר על עצמו ושאני מחכה שמשהו יקרה. הייתי שמחה לעוד רגע של מתח לפני סוף הפרק.");
     await page.getByRole("button", { name: "שליחה וקבלת קרדיט" }).click();
     await page.waitForURL(/\/done/);
@@ -140,7 +147,7 @@ test("writer submits, 5 readers read, report opens and writer is emailed", async
   await expect(page.getByTestId("continue-score")).toContainText("3");
   await expect(page.getByTestId("continue-score")).toContainText("מתוך 5");
   await expect(page.getByTestId("reader-card")).toHaveCount(5);
-  await expect(page.getByTestId("para-20")).toContainText("4 קוראים איבדו עניין כאן");
+  await expect(page.getByTestId("para-20")).toContainText("4 קריאות נעצרו כאן");
   await page.getByTestId("reader-card").first().getByRole("button", { name: "מועילה", exact: true }).click();
   await expect(page.getByText("סימנת שהתגובה הזו מועילה")).toBeVisible();
 });

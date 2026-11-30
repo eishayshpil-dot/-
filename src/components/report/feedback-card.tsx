@@ -29,8 +29,8 @@ export function FeedbackCard({ submissionId, initial }: { submissionId: string; 
     });
 
   return (
-    <section aria-labelledby="fb-h" className="rounded-2xl border border-accent/40 bg-paper p-6 no-print" data-testid="report-feedback">
-      <h2 id="fb-h" className="font-serif text-xl font-bold">
+    <section aria-labelledby="fb-h" className="sheet ruled p-6 sm:p-8 no-print" data-testid="report-feedback">
+      <h2 id="fb-h" className="font-display text-xl">
         האם תשנו משהו בפתיח בעקבות הדוח?
       </h2>
       <p className="mt-1 text-sm text-muted">שאלה אחת, בשבילנו. כך נדע אם הדוח באמת עוזר.</p>
@@ -45,7 +45,7 @@ export function FeedbackCard({ submissionId, initial }: { submissionId: string; 
               setChoice(o.value);
               setSaved(false);
             }}
-            className={cn("h-11 rounded-xl border text-base", choice === o.value ? "border-accent bg-accent text-accent-ink" : "border-line bg-bg")}
+            className={cn("h-11 rounded-full border-2 text-base font-semibold", choice === o.value ? "border-accent bg-accent text-accent-ink" : "border-line bg-paper")}
           >
             {o.label}
           </button>

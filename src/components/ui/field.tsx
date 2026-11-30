@@ -5,7 +5,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
   <input
     ref={ref}
     className={cn(
-      "h-11 w-full rounded-xl border border-line bg-paper px-3 text-base text-ink placeholder:text-muted/70 disabled:opacity-60",
+      "h-12 w-full rounded-lg border border-line bg-paper px-3 text-base text-ink placeholder:text-muted/70 focus:border-accent disabled:opacity-60",
       className,
     )}
     {...props}
@@ -16,14 +16,14 @@ Input.displayName = "Input";
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...props }, ref) => (
   <textarea
     ref={ref}
-    className={cn("w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-base leading-relaxed text-ink placeholder:text-muted/70", className)}
+    className={cn("w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-base leading-relaxed text-ink placeholder:text-muted/70 focus:border-accent", className)}
     {...props}
   />
 ));
 Textarea.displayName = "Textarea";
 
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(({ className, ...props }, ref) => (
-  <select ref={ref} className={cn("h-11 w-full rounded-xl border border-line bg-paper px-3 text-base text-ink", className)} {...props} />
+  <select ref={ref} className={cn("h-12 w-full rounded-lg border border-line bg-paper px-3 text-base text-ink", className)} {...props} />
 ));
 Select.displayName = "Select";
 

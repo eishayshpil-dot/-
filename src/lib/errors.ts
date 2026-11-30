@@ -29,7 +29,7 @@ const MESSAGES: Record<string, string> = {
   ANSWER_ABOUT: "חסר משפט על מה הספר.",
   ANSWER_TOO_LONG: "אחת התשובות ארוכה מדי.",
   ANSWER_NOTE: "ההערה החופשית צריכה להיות באורך 125 תווים לפחות.",
-  ANSWER_KEY: "חסרה תשובה לשאלה של הכותב/ת.",
+  ANSWER_KEY: "חסרה תשובה לשאלה מהכותבים.",
   ALREADY_RATED: "כבר דירגת את התגובה הזו.",
   INVALID_STATUS: "הפעולה לא אפשרית בסטטוס הנוכחי.",
   REASON_REQUIRED: "צריך לציין סיבה.",

@@ -16,7 +16,7 @@ export default async function OpenAppPage({ searchParams }: { searchParams: Prom
         <Logo />
       </div>
       <Card className="space-y-4 p-6">
-        <h1 className="font-serif text-2xl font-bold">כמעט בפנים</h1>
+        <h1 className="font-display text-2xl">כמעט בפנים</h1>
         <p className="leading-relaxed text-muted">ביקשת להיכנס מהאפליקציה של פתיח, והקישור נפתח בדפדפן. לוחצים כאן כדי לחזור לאפליקציה ולהשלים את הכניסה:</p>
         <Button asChild size="lg" className="w-full">
           <a href={appLink} data-testid="open-app">

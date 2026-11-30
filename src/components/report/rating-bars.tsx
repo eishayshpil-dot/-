@@ -2,9 +2,9 @@ import type { Report } from "@/lib/report";
 
 export function RatingBars({ r }: { r: Report }) {
   return (
-    <section aria-labelledby="ratings-h" className="rounded-2xl border border-line bg-paper p-6">
+    <section aria-labelledby="ratings-h" className="sheet p-6 sm:p-8">
       <div className="flex items-baseline justify-between">
-        <h2 id="ratings-h" className="text-lg font-semibold">
+        <h2 id="ratings-h" className="font-display text-xl">
           הציונים
         </h2>
         <span className="text-sm text-muted">ממוצע כללי {r.overallAvg || "—"} / 5</span>

@@ -5,18 +5,18 @@ import { rateResponse } from "@/app/actions/submissions";
 import { Button } from "@/components/ui/button";
 import { RATING_KEYS, RATING_LABEL, type Report } from "@/lib/report";
 
-const CONT = { yes: { label: "היה/תה ממשיך/ה", cls: "bg-ok-soft text-ok" }, maybe: { label: "אולי", cls: "bg-warn-soft text-warn" }, no: { label: "לא היה/תה ממשיך/ה", cls: "bg-danger-soft text-danger" } };
+const CONT = { yes: { label: "כן, להמשיך", cls: "bg-accent-soft text-accent" }, maybe: { label: "אולי", cls: "bg-warn-soft text-warn" }, no: { label: "לא להמשיך", cls: "bg-ribbon-soft text-ribbon" } };
 
 export function ReaderCards({ r, submissionId, keyQuestion, canRate }: { r: Report; submissionId: string; keyQuestion: string | null; canRate: boolean }) {
   return (
     <section aria-labelledby="readers-h">
-      <h2 id="readers-h" className="mb-1 text-lg font-semibold">
-        מה כל קורא/ת כתב/ה
+      <h2 id="readers-h" className="mb-1 font-display text-2xl">
+        מה הקוראים כתבו
       </h2>
       <p className="mb-4 text-sm text-muted">התגובות אנונימיות. דירוג ״מועיל״ עוזר לנו לזהות את הקוראים הטובים ומזכה אותם בבונוס.</p>
       <div className="grid gap-4">
         {r.readers.map((x) => (
-          <article key={x.response_id} className="rounded-2xl border border-line bg-paper p-5" data-testid="reader-card">
+          <article key={x.response_id} className="sheet border-s-4 border-accent/40 p-5 sm:p-6" data-testid="reader-card">
             <header className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">{x.label}</h3>
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${CONT[x.continue].cls}`}>{CONT[x.continue].label}</span>
@@ -43,8 +43,8 @@ export function ReaderCards({ r, submissionId, keyQuestion, canRate }: { r: Repo
               ) : null}
             </dl>
             <p className="mt-3 text-xs text-muted">
-              {RATING_KEYS.map((k) => `${RATING_LABEL[k]} ${x.ratings?.[k] ?? "—"}`).join(" · ")}
-              {x.dropoff_idx !== null ? ` · איבד/ה עניין בפסקה ${x.dropoff_idx + 1}` : ""}
+              {RATING_KEYS.map((k) => `${RATING_LABEL[k]} ${x.ratings?.[k] ?? "—"}`).join(", ")}
+              {x.dropoff_idx !== null ? `. סימנייה בפסקה ${x.dropoff_idx + 1}` : ""}
             </p>
             {canRate ? <Helpful responseId={x.response_id} submissionId={submissionId} initial={x.helpful} /> : null}
           </article>

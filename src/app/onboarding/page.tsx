@@ -3,6 +3,7 @@ import { Logo } from "@/components/layout/logo";
 import { Card } from "@/components/ui/card";
 import { getSession, getSettings } from "@/lib/session";
 import { OnboardingForm } from "./onboarding-form";
+import { FountainPen } from "@/components/art/illustrations";
 
 export const metadata = { title: "ברוכים הבאים" };
 
@@ -18,8 +19,15 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   ]);
   return (
     <main id="main" className="mx-auto max-w-xl px-4 py-10">
-      <Logo />
-      <h1 className="mt-8 font-serif text-3xl font-bold">נעים להכיר</h1>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <Logo />
+          <h1 className="mt-8 font-display text-4xl">נעים להכיר</h1>
+        </div>
+        <div className="w-24 shrink-0 text-accent sm:w-32">
+          <FountainPen />
+        </div>
+      </div>
       <p className="mt-2 text-muted">כמה פרטים קצרים, ואפשר להתחיל לקרוא ולהגיש.</p>
       <Card className="mt-6 p-6">
         <OnboardingForm genres={genres ?? []} defaultName={profile?.display_name ?? ""} next={next} welcomeCredits={settings.welcomeCredits} invite={invite} inviteRequired={inv?.value === true} />

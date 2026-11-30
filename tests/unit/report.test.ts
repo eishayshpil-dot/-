@@ -58,11 +58,11 @@ describe("computeReport", () => {
 
   it("aggregates reactions per paragraph with anonymous labels", () => {
     expect(rep.paragraphs[3].reactions.love).toBe(1);
-    expect(rep.paragraphs[3].highlights[0].reader).toBe("קורא/ת 2");
+    expect(rep.paragraphs[3].highlights[0].reader).toBe("קריאה 2");
   });
 
   it("anonymizes and trims reader answers", () => {
-    expect(rep.readers.map((r) => r.label)).toEqual(["קורא/ת 1", "קורא/ת 2", "קורא/ת 3", "קורא/ת 4", "קורא/ת 5"]);
+    expect(rep.readers.map((r) => r.label)).toEqual(["קריאה 1", "קריאה 2", "קריאה 3", "קריאה 4", "קריאה 5"]);
     expect(rep.readers[0].about).toBe("על a");
     expect(JSON.stringify(rep)).not.toContain("reader_id");
   });

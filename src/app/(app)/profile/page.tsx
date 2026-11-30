@@ -6,7 +6,7 @@ import { ProfileForm } from "./profile-form";
 
 export const metadata = { title: "פרופיל" };
 
-const LEVEL: Record<string, string> = { new: "חדש/ה", active: "פעיל/ה", verified: "מאומת/ת", lead: "מוביל/ה" };
+const LEVEL: Record<string, string> = { new: "בתחילת הדרך", active: "פעילות קבועה", verified: "קריאה מאומתת", lead: "קריאה מובילה" };
 
 export default async function ProfilePage() {
   const { supabase, profile } = await requireMember();
@@ -21,7 +21,7 @@ export default async function ProfilePage() {
     { label: "פתיחים שקראתי", value: reads ?? 0 },
     { label: "פתיחים שהגשתי", value: subs ?? 0 },
     { label: "ביקורות שדורגו מועילות", value: rated?.length ? `${helpful}/${rated.length}` : "—" },
-    { label: "רמת קורא/ת", value: LEVEL[profile.reader_level] },
+    { label: "רמת קריאה", value: LEVEL[profile.reader_level] },
   ];
   return (
     <div className="mx-auto max-w-2xl">
@@ -30,7 +30,7 @@ export default async function ProfilePage() {
         {stats.map((s) => (
           <Card key={s.label} className="p-4">
             <dt className="text-xs text-muted">{s.label}</dt>
-            <dd className="mt-1 font-serif text-2xl font-bold">{s.value}</dd>
+            <dd className="mt-1 font-display text-2xl">{s.value}</dd>
           </Card>
         ))}
       </dl>
