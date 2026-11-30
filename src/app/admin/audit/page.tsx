@@ -14,6 +14,13 @@ const ACTION: Record<string, string> = {
   "credits.adjust": "עדכון קרדיטים",
   "user.update": "עדכון משתמש",
   "flag.resolve": "טיפול בדיווח",
+  "quality.approve": "אישור ביקורת מסומנת",
+  "quality.reject": "דחיית ביקורת ושלילת קרדיט",
+  "quality.warn": "אזהרה לקורא/ת",
+  "invites.create": "יצירת קודי הזמנה",
+  "invites.enable": "הפעלת קוד הזמנה",
+  "invites.disable": "השבתת קוד הזמנה",
+  "settings.update": "שינוי הגדרה",
 };
 
 export default async function AuditPage() {

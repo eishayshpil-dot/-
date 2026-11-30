@@ -5,6 +5,9 @@ Writers upload a book opening (3,000–5,000 words); a panel of 5–8 real reade
 (paragraph-level), highlights sentences with reactions, and answers a questionnaire. The writer gets an anonymous,
 data-driven report ("X of N would keep reading", drop-off heatmap, ratings, quotes). Readers earn credits; submitting
 costs credits ("read to be read"). Hebrew, full RTL, mobile-first. **Phase 1 = free pilot, credits only, no payments.**
+**Phase 2a (built)** = pilot hardening: auto quality checks + admin queue, invite codes, report feedback ("will you change
+your opening?"), pilot health dashboard with targets, settings editor. Monetization is deferred until the pilot passes its
+targets — see DECISIONS.md #23–29 before adding payment code.
 
 ## Stack
 Next.js 15 App Router + TypeScript + Tailwind v4 (tokens in `src/app/globals.css`) · hand-written shadcn-style
@@ -26,7 +29,7 @@ Seed accounts (password `password123`, dev password login enabled by `NEXT_PUBLI
 
 ## Architecture rules
 - **All business logic that touches credits, status or other users' data lives in SQL** (`supabase/migrations/0003_rpc.sql`),
-  as `SECURITY DEFINER` functions that check `auth.uid()` and raise short error codes (`INSUFFICIENT_CREDITS:3`).
+  (and `0005_pilot_quality.sql`) as `SECURITY DEFINER` functions that check `auth.uid()` and raise short error codes (`INSUFFICIENT_CREDITS:3`).
   The app maps codes to Hebrew in `src/lib/errors.ts`. Add new codes there.
 - **RLS is default-deny** (`0002_rls.sql`). Direct table writes from the app are only: own profile columns
   (display_name, birth_year, genres), highlights on an active assignment, flags. Everything else = RPC.

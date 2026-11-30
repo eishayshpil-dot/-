@@ -32,6 +32,7 @@ export async function completeOnboarding(_: unknown, form: FormData): Promise<Ac
     p_write_genres: parsed.data.write_genres,
     p_ip: meta.ip,
     p_user_agent: meta.userAgent,
+    p_invite_code: String(form.get("invite_code") ?? "").trim() || null,
   });
   if (error) return { ok: false, error: parseDbError(error).message };
   const next = String(form.get("next") ?? "");

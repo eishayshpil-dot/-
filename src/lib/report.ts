@@ -65,6 +65,7 @@ export type ReportInput = {
   };
   paragraphs: { idx: number; body: string }[];
   readers: ReaderInput[];
+  feedback?: { will_change: "yes" | "maybe" | "no"; comment: string | null } | null;
 };
 
 export type ParagraphStat = {

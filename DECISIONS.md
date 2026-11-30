@@ -41,3 +41,25 @@ Decisions taken where the spec was open. Newest last.
 21. **Payments:** `packages.price_ils`, `payments`, `coupons` tables exist; `src/lib/payments/provider.ts` defines the
     `PaymentProvider` interface with a `NoopPaymentProvider`. No payment UI in phase 1.
 22. **PWA:** manifest + minimal service worker that never caches submission text (navigation is network-only, offline page fallback).
+
+## Phase 2a — scope decided with an advisory "council" (5 perspectives + peer review)
+23. **Phase 2 monetization is deferred until the pilot proves demand.** No real user has used the app yet; payments,
+    invoicing, reader levels, publisher accounts, fast track, coupons, chapter upsells and PDF export answer none of the
+    three open questions (reader supply, report value, review quality). Built instead (all from the original Phase 2 list or
+    its prerequisites): automatic quality control + admin queue, invite codes, report feedback, pilot health dashboard,
+    admin settings editor.
+24. **Founder action now, code later:** apply for a Grow/Cardcom merchant account this week (approval takes weeks). When the
+    pilot passes, integrate via the provider's hosted payment page + built-in tax invoices (no card data, no home-made
+    invoicing) behind `src/lib/payments/provider.ts`. Confirm the invoice setup with an accountant.
+25. **Quality checks** (`quality_reasons()`, trigger on `responses`): reading faster than `qc_max_wpm` (450 wpm) for the
+    measured active time, scroll < `qc_min_scroll_pct` (90%), all five ratings identical, repetitive free note.
+    Flags never block submission; a human decides: approve / warn (email, −1 reputation) / reject (hidden from report,
+    reading credit revoked down to zero balance at most, −2 reputation, email). Consensus-based reader scoring was rejected:
+    at N≈6 it punishes honest outliers and rewards herding.
+26. **Invite codes**: `invite_required` setting (off by default, turn on for the pilot); codes can carry bonus credits —
+    used to seed "house readers" so the first submissions get a panel. Invite link: `/login?invite=CODE`.
+27. **Pilot success thresholds are explicit and editable** (`pilot_target_*`): median days to report ≤ 5, ≥ 40% of writers
+    say they'll change their opening, ≥ 30% resubmit, ≤ 15% of reviews auto-flagged. Shown as pass/fail on `/admin/pilot`.
+28. **Multi-action admin forms** use a hidden field set by the clicked button (`ActionForm`), because the submitter's
+    name/value isn't reliably forwarded to server actions.
+29. **Public share link for reports was rejected** for now: it would expose unpublished text and scores.

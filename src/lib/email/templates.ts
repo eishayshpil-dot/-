@@ -36,6 +36,14 @@ export const TEMPLATES: Record<string, (p: Payload, name: string) => Email> = {
     subject: `תזכורת: "${p.title}" מחכה לך`,
     text: `שלום ${name},\n\nנשארו פחות מ-24 שעות לסיים את הקריאה של "${p.title}". אחרי זה המקום חוזר לתור.\n\n${site()}/read\n\nצוות פתיח`,
   }),
+  quality_warning: (p, name) => ({
+    subject: `לגבי התגובה שלך על "${p.title}"`,
+    text: `שלום ${name},\n\nבדקנו את התגובה שכתבת על "${p.title}", והיא נראתה לנו מהירה או כללית מהרגיל.${p.reason ? `\nהערה מהצוות: ${p.reason}` : ""}\n\nהכותבים בפתיח סומכים על קריאה מלאה ועל תשובות כנות ומפורטות, וזה מה שהופך את הדוח לשווה משהו. נשמח לראות את זה בקריאה הבאה.\n\nצוות פתיח`,
+  }),
+  quality_rejected: (p, name) => ({
+    subject: `התגובה שלך על "${p.title}" לא נכללה בדוח`,
+    text: `שלום ${name},\n\nהתגובה שכתבת על "${p.title}" לא עמדה בדרישות האיכות, ולכן היא לא נכללה בדוח והקרדיט עליה בוטל.\nהסיבה: ${p.reason}\n\nאם לדעתך מדובר בטעות, אפשר להשיב למייל הזה.\n\nצוות פתיח`,
+  }),
   credits_received: (p, name) => ({
     subject: `קיבלת ${p.amount} ${Number(p.amount) === 1 ? "קרדיט" : "קרדיטים"}`,
     text: `שלום ${name},\n\nתודה על הקריאה של "${p.title}". ${Number(p.amount) === 1 ? "קרדיט אחד נוסף" : `${p.amount} קרדיטים נוספו`} לחשבון שלך.\n\n${site()}/credits\n\nצוות פתיח`,

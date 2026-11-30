@@ -36,6 +36,9 @@ const MESSAGES: Record<string, string> = {
   INVALID_AMOUNT: "סכום לא תקין.",
   NEGATIVE_BALANCE: "היתרה לא יכולה לרדת מתחת לאפס.",
   INVALID_DATE: "התאריך צריך להיות בעתיד.",
+  INVITE_REQUIRED: "ההרשמה לפיילוט היא בהזמנה בלבד. צריך קוד הזמנה.",
+  INVALID_INVITE: "קוד ההזמנה לא תקין, פג תוקף או כבר נוצל.",
+  INVALID: "ערך לא תקין.",
   CANNOT_DEMOTE_SELF: "אי אפשר להוריד הרשאות או להשעות את עצמך.",
 };
 

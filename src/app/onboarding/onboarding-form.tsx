@@ -7,12 +7,17 @@ import { Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/card";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function OnboardingForm({ genres, defaultName, next, welcomeCredits }: { genres: Genre[]; defaultName: string; next?: string; welcomeCredits: number }) {
+export function OnboardingForm({ genres, defaultName, next, welcomeCredits, invite, inviteRequired }: { genres: Genre[]; defaultName: string; next?: string; welcomeCredits: number; invite?: string; inviteRequired: boolean }) {
   const [state, action] = useActionState(completeOnboarding, null);
   const year = new Date().getFullYear();
   return (
     <form action={action} className="space-y-7">
       <input type="hidden" name="next" value={next ?? ""} />
+      {inviteRequired || invite ? (
+        <Field label={inviteRequired ? "קוד הזמנה" : "קוד הזמנה (לא חובה)"} htmlFor="invite_code" hint="הפיילוט פתוח בהזמנה. הקוד הגיע אליכם במייל או בהודעה.">
+          <Input id="invite_code" name="invite_code" defaultValue={invite} required={inviteRequired} dir="ltr" className="text-start font-mono uppercase" autoComplete="off" />
+        </Field>
+      ) : null}
       <Field label="שם תצוגה" htmlFor="display_name" hint="אפשר גם כינוי. הקוראים לא רואים את השם שלכם, והכותבים לא רואים את שם הקוראים.">
         <Input id="display_name" name="display_name" defaultValue={defaultName} maxLength={40} required autoComplete="nickname" />
       </Field>

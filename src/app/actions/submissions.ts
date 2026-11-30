@@ -55,3 +55,10 @@ export async function rateResponse(responseId: string, helpful: boolean, submiss
   revalidatePath(`/write/${submissionId}/report`);
   return { ok: true };
 }
+
+export async function submitReportFeedback(submissionId: string, willChange: "yes" | "maybe" | "no", comment: string): Promise<ActionResult> {
+  const { supabase } = await requireMember();
+  const { error } = await supabase.rpc("submit_report_feedback", { p_submission: submissionId, p_will_change: willChange, p_comment: comment.slice(0, 1000) });
+  if (error) return { ok: false, error: parseDbError(error).message };
+  return { ok: true };
+}

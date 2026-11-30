@@ -69,7 +69,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       <p className="mt-2 text-xs text-muted">הכנסות ותשלומים יתווספו בשלב 2 (הפיילוט עובד בקרדיטים בלבד).</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <h2 className="font-semibold">פעילות יומית</h2>
           <ul className="mt-2 flex gap-4 text-xs text-muted" aria-hidden>
             <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-accent" /> פתיחים חדשים</li>

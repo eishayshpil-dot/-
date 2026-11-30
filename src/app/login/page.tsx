@@ -6,8 +6,9 @@ import { LoginForms } from "./login-forms";
 
 export const metadata = { title: "כניסה" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  const { next = "/read", error } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; invite?: string }> }) {
+  const { next: rawNext = "/read", error, invite } = await searchParams;
+  const next = invite ? `/onboarding?invite=${encodeURIComponent(invite)}` : rawNext;
   const { user } = await getSession();
   if (user) redirect(next.startsWith("/") ? next : "/read");
   return (

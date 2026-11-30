@@ -27,7 +27,7 @@ export function noteMeetsMinimum(note: string, minChars: number): boolean {
   return note.trim().length >= minChars;
 }
 
-export type CreditReason = "welcome" | "reading" | "helpful_bonus" | "submission" | "refund" | "admin_adjust";
+export type CreditReason = "welcome" | "reading" | "helpful_bonus" | "submission" | "refund" | "admin_adjust" | "quality_revoke";
 
 export const CREDIT_REASON_LABEL: Record<CreditReason, string> = {
   welcome: "קרדיטי פתיחה",
@@ -36,4 +36,5 @@ export const CREDIT_REASON_LABEL: Record<CreditReason, string> = {
   submission: "הגשת פתיח",
   refund: "החזר",
   admin_adjust: "עדכון ידני",
+  quality_revoke: "שלילה — בקרת איכות",
 };

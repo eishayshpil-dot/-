@@ -74,3 +74,39 @@ export async function updateUser(form: FormData) {
 export async function resolveFlag(form: FormData) {
   await run(`/admin/flags`, (s) => s.rpc("admin_resolve_flag", { p_flag: String(form.get("id")), p_status: String(form.get("status")), p_reason: String(form.get("reason") ?? "") || null }), "הדיווח עודכן");
 }
+
+export async function reviewQuality(form: FormData) {
+  const action = String(form.get("action"));
+  const msg = action === "reject" ? "הביקורת נדחתה והקרדיט בוטל" : action === "warn" ? "נשלחה אזהרה לקורא/ת" : "הביקורת אושרה";
+  await run(`/admin/quality`, (s) => s.rpc("admin_review_quality", { p_flag: String(form.get("id")), p_action: action, p_reason: String(form.get("reason") ?? "") || null }), msg);
+}
+
+export async function createInvites(form: FormData) {
+  const { supabase } = await requireAdmin();
+  const expires = String(form.get("expires") ?? "");
+  const { data, error } = await supabase.rpc("admin_create_invites", {
+    p_count: Number(form.get("count") ?? 1),
+    p_prefix: String(form.get("prefix") ?? "PETACH"),
+    p_max_uses: Number(form.get("max_uses") ?? 1),
+    p_bonus: Number(form.get("bonus") ?? 0),
+    p_note: String(form.get("note") ?? "") || null,
+    p_expires: expires ? new Date(expires).toISOString() : null,
+  });
+  revalidatePath("/admin/invites");
+  if (error) back("/admin/invites", error);
+  redirect(`/admin/invites?created=${encodeURIComponent((data as string[]).join(","))}`);
+}
+
+export async function toggleInvite(form: FormData) {
+  const code = String(form.get("code"));
+  await run(`/admin/invites`, (s) => s.rpc("admin_set_invite_active", { p_code: code, p_active: form.get("active") === "true" }), "הקוד עודכן");
+}
+
+export async function updateSetting(form: FormData) {
+  const key = String(form.get("key"));
+  const kind = String(form.get("kind"));
+  const raw = String(form.get("value") ?? "");
+  const value = kind === "bool" ? raw === "true" : Number(raw);
+  if (kind !== "bool" && !Number.isFinite(value)) back("/admin/settings", { message: "INVALID" });
+  await run(`/admin/settings`, (s) => s.rpc("admin_set_setting", { p_key: key, p_value: value, p_reason: String(form.get("reason") ?? "") || null }), "ההגדרה נשמרה");
+}

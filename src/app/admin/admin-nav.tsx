@@ -6,8 +6,12 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/admin", label: "דשבורד" },
   { href: "/admin/submissions", label: "פתיחים" },
+  { href: "/admin/pilot", label: "בריאות הפיילוט" },
   { href: "/admin/users", label: "משתמשים" },
+  { href: "/admin/quality", label: "בקרת איכות" },
   { href: "/admin/flags", label: "דיווחים" },
+  { href: "/admin/invites", label: "קודי הזמנה" },
+  { href: "/admin/settings", label: "הגדרות" },
   { href: "/admin/audit", label: "יומן פעולות" },
 ];
 

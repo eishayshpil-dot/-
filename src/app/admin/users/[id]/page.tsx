@@ -41,7 +41,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
         }
       />
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card>
             <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
               <div><dt className="text-muted">קרדיטים</dt><dd className="text-2xl font-bold">{u.credit_balance}</dd></div>

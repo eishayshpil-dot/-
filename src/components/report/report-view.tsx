@@ -5,6 +5,7 @@ import { RatingBars } from "./rating-bars";
 import { DropoffMap } from "./dropoff-map";
 import { ReaderCards } from "./reader-cards";
 import { UpgradeCta } from "./upgrade-cta";
+import { FeedbackCard } from "./feedback-card";
 import type { computeReport, ReportInput } from "@/lib/report";
 import { formatDate } from "@/lib/utils";
 
@@ -70,6 +71,7 @@ export function ReportView({ r, input, canRate, backHref = "/write" }: { r: Retu
       </div>
 
       <ReaderCards r={r} submissionId={input.submission.id} keyQuestion={r.keyQuestion} canRate={canRate} />
+      {canRate ? <FeedbackCard submissionId={input.submission.id} initial={input.feedback} /> : null}
       {canRate ? <UpgradeCta submissionId={input.submission.id} /> : null}
     </div>
   );

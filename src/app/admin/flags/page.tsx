@@ -2,7 +2,7 @@ import Link from "next/link";
 import { resolveFlag } from "@/app/actions/admin";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { ActionForm } from "@/components/admin/action-buttons";
 import { FlashFromQuery } from "@/components/status";
 import { requireAdmin } from "@/lib/session";
 import { formatDateTime } from "@/lib/utils";
@@ -16,13 +16,14 @@ export default async function AdminFlags({ searchParams }: { searchParams: Promi
   const { data } = await supabase
     .from("flags")
     .select("id, kind, details, status, created_at, submission_id, submissions(title), profiles:reporter_id(id, display_name)")
+    .eq("auto", false)
     .order("status")
     .order("created_at", { ascending: false })
     .limit(100);
   return (
     <>
       <FlashFromQuery {...flash} />
-      <PageHeader title="דיווחים" subtitle="דיווחי דליפה וביקורות שסומנו. בקרת איכות אוטומטית תתווסף בשלב 2." />
+      <PageHeader title="דיווחים" subtitle="דיווחים שהגיעו ממשתמשים. סימונים אוטומטיים של ביקורות נמצאים בעמוד בקרת איכות." />
       {!data?.length ? (
         <EmptyState title="אין דיווחים" />
       ) : (
@@ -42,12 +43,18 @@ export default async function AdminFlags({ searchParams }: { searchParams: Promi
                   </div>
                   <p className="mt-2 whitespace-pre-wrap">{f.details}</p>
                   {f.status === "open" ? (
-                    <form action={resolveFlag} className="mt-3 flex flex-wrap gap-2">
-                      <input type="hidden" name="id" value={f.id} />
+                    <ActionForm
+                      action={resolveFlag}
+                      hidden={{ id: f.id }}
+                      field="status"
+                      className="mt-3 flex flex-wrap gap-2"
+                      buttons={[
+                        { value: "resolved", label: "סימון כטופל", variant: "default" },
+                        { value: "dismissed", label: "דחייה" },
+                      ]}
+                    >
                       <Input name="reason" placeholder="הערה" className="h-9 max-w-xs" aria-label="הערה" />
-                      <SubmitButton size="sm" name="status" value="resolved">סימון כטופל</SubmitButton>
-                      <SubmitButton size="sm" variant="outline" name="status" value="dismissed">דחייה</SubmitButton>
-                    </form>
+                    </ActionForm>
                   ) : null}
                 </Card>
               </li>
