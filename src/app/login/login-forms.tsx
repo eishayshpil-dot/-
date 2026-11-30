@@ -1,20 +1,32 @@
 "use client";
 import { useActionState } from "react";
-import { devPasswordLogin, sendMagicLink, signInWithGoogle } from "@/app/actions/auth";
+import { devPasswordLogin, sendMagicLink, signInWithGoogle, verifyEmailCode } from "@/app/actions/auth";
 import { Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/card";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Button } from "@/components/ui/button";
 
-export function LoginForms({ next, devLogin }: { next: string; devLogin: boolean }) {
+export function LoginForms({ next, devLogin, inApp = false }: { next: string; devLogin: boolean; inApp?: boolean }) {
   const [magic, magicAction] = useActionState(sendMagicLink, null);
   const [dev, devAction] = useActionState(devPasswordLogin, null);
+  const [code, codeAction] = useActionState(verifyEmailCode, null);
 
   if (magic?.ok) {
     return (
-      <Alert tone="ok" className="text-base">
-        שלחנו לך קישור כניסה במייל. אפשר לסגור את החלון הזה ולפתוח את הקישור מהמייל.
-      </Alert>
+      <div className="space-y-4">
+        <Alert tone="ok" className="text-base">
+          {inApp ? "שלחנו לך מייל עם קוד כניסה בן 6 ספרות. מקלידים אותו כאן:" : "שלחנו לך מייל. אפשר ללחוץ על הקישור שבו, או להקליד כאן את הקוד בן 6 הספרות:"}
+        </Alert>
+        <form action={codeAction} className="space-y-3" data-testid="code-login">
+          <input type="hidden" name="next" value={next} />
+          <input type="hidden" name="email" value={magic.data?.email ?? ""} />
+          <Field label="קוד מהמייל" htmlFor="code">
+            <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={8} required dir="ltr" className="text-center font-mono text-2xl tracking-[0.4em]" />
+          </Field>
+          {code && !code.ok ? <Alert tone="danger">{code.error}</Alert> : null}
+          <SubmitButton className="w-full" pendingText="בודקים…">כניסה</SubmitButton>
+        </form>
+      </div>
     );
   }
 
@@ -27,20 +39,24 @@ export function LoginForms({ next, devLogin }: { next: string; devLogin: boolean
         </Field>
         {magic && !magic.ok ? <Alert tone="danger">{magic.error}</Alert> : null}
         <SubmitButton className="w-full" pendingText="שולחים…">
-          שלחו לי קישור כניסה
+          {inApp ? "שלחו לי קוד כניסה" : "שלחו לי קישור כניסה"}
         </SubmitButton>
       </form>
 
-      <div className="flex items-center gap-3 text-sm text-muted">
-        <span className="h-px flex-1 bg-line" /> או <span className="h-px flex-1 bg-line" />
-      </div>
+      {inApp ? null : (
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <span className="h-px flex-1 bg-line" /> או <span className="h-px flex-1 bg-line" />
+        </div>
+      )}
 
-      <form action={signInWithGoogle}>
-        <input type="hidden" name="next" value={next} />
-        <Button type="submit" variant="outline" className="w-full">
-          כניסה עם Google
-        </Button>
-      </form>
+      {inApp ? null : (
+        <form action={signInWithGoogle}>
+          <input type="hidden" name="next" value={next} />
+          <Button type="submit" variant="outline" className="w-full">
+            כניסה עם Google
+          </Button>
+        </form>
+      )}
 
       {devLogin ? (
         <details className="rounded-xl border border-dashed border-line p-4" open>

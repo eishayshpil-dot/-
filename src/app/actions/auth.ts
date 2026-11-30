@@ -6,7 +6,7 @@ import type { ActionResult } from "@/lib/session";
 const site = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const safeNext = (n: unknown) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/read");
 
-export async function sendMagicLink(_: unknown, form: FormData): Promise<ActionResult> {
+export async function sendMagicLink(_: unknown, form: FormData): Promise<ActionResult<{ email: string }>> {
   const email = String(form.get("email") ?? "").trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: "כתובת המייל לא נראית תקינה." };
   const supabase = await createClient();
@@ -15,7 +15,18 @@ export async function sendMagicLink(_: unknown, form: FormData): Promise<ActionR
     options: { emailRedirectTo: `${site()}/auth/callback?next=${encodeURIComponent(safeNext(form.get("next")))}` },
   });
   if (error) return { ok: false, error: "לא הצלחנו לשלוח קישור. כדאי לנסות שוב בעוד דקה." };
-  return { ok: true };
+  return { ok: true, data: { email } };
+}
+
+/** 6-digit code from the same email — needed inside the Android app, where the link opens in the browser. */
+export async function verifyEmailCode(_: unknown, form: FormData): Promise<ActionResult> {
+  const email = String(form.get("email") ?? "").trim();
+  const token = String(form.get("code") ?? "").replace(/\D/g, "");
+  if (token.length < 6) return { ok: false, error: "הקוד צריך להכיל 6 ספרות." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  if (error) return { ok: false, error: "הקוד שגוי או שפג תוקפו. אפשר לבקש קוד חדש." };
+  redirect(safeNext(form.get("next")));
 }
 
 export async function signInWithGoogle(form: FormData) {

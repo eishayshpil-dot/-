@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
 import { Alert, Card } from "@/components/ui/card";
+import { headers } from "next/headers";
 import { getSession } from "@/lib/session";
 import { LoginForms } from "./login-forms";
 
@@ -23,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {error === "link" ? "הקישור פג או כבר נוצל. אפשר לבקש קישור חדש." : "ההתחברות לא הצליחה. כדאי לנסות שוב."}
           </Alert>
         ) : null}
-        <LoginForms next={next} devLogin={process.env.NEXT_PUBLIC_DEV_PASSWORD_LOGIN === "true"} />
+        <LoginForms next={next} devLogin={process.env.NEXT_PUBLIC_DEV_PASSWORD_LOGIN === "true"} inApp={(await headers()).get("user-agent")?.includes("PetachAndroid") ?? false} />
       </Card>
       <p className="mt-6 text-center text-xs leading-relaxed text-muted">
         בהמשך ההרשמה נבקש לאשר את התקנון ואת התחייבות הסודיות. הפיילוט פתוח לקוראים מגיל 18.

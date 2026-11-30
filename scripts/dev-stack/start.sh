@@ -25,6 +25,8 @@ sleep 1
 pkill -f "$BIN/postgrest" 2>/dev/null || true
 pkill -f "$BIN/auth" 2>/dev/null || true
 pkill -f "scripts/dev-stack/proxy.mjs" 2>/dev/null || true
+pkill -f "scripts/dev-stack/smtp-sink.mjs" 2>/dev/null || true
+nohup node scripts/dev-stack/smtp-sink.mjs > "$LOG/smtp.log" 2>&1 &
 
 if [ "${1:-}" = "--reset" ]; then
   $PSQL/postgres -c "drop database if exists $DB with (force);"
@@ -42,6 +44,12 @@ export GOTRUE_JWT_SECRET=$JWT_SECRET GOTRUE_JWT_EXP=3600 GOTRUE_JWT_AUD=authenti
 export GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated GOTRUE_JWT_ADMIN_ROLES=service_role
 export GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_MAILER_AUTOCONFIRM=true GOTRUE_DISABLE_SIGNUP=false
 export GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 GOTRUE_LOG_LEVEL=warn
+export GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=2525 GOTRUE_SMTP_ADMIN_EMAIL=auth@petach.local GOTRUE_SMTP_SENDER_NAME=Petach
+export GOTRUE_SMTP_USER=sink GOTRUE_SMTP_PASS=sink
+export GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify GOTRUE_MAILER_URLPATHS_MAGIC_LINK=/auth/v1/verify
+export GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:2526/magic-link.html GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:2526/confirm-signup.html
+export GOTRUE_MAILER_SUBJECTS_MAGIC_LINK="קוד כניסה לפתיח" GOTRUE_MAILER_SUBJECTS_CONFIRMATION="ברוכים הבאים לפתיח"
+export GOTRUE_RATE_LIMIT_OTP=1000 GOTRUE_SMTP_MAX_FREQUENCY=1s
 export GOTRUE_DB_MIGRATIONS_PATH="$(dirname "$(readlink -f "$BIN/auth")")/migrations"
 nohup "$BIN/auth" > "$LOG/auth.log" 2>&1 &
 for i in $(seq 1 60); do $PSQL/$DB -tAc "select to_regclass('auth.identities')" | grep -q identities && curl -sf http://127.0.0.1:9999/health >/dev/null && break; sleep 0.5; done

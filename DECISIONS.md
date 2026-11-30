@@ -63,3 +63,11 @@ Decisions taken where the spec was open. Newest last.
 28. **Multi-action admin forms** use a hidden field set by the clicked button (`ActionForm`), because the submitter's
     name/value isn't reliably forwarded to server actions.
 29. **Public share link for reports was rejected** for now: it would expose unpublished text and scores.
+30. **Android APK = WebView shell around the deployed site** (`android/`), built without Gradle from Ubuntu packages
+    (only API 23 is available offline → targetSdk 23: fine for sideloading, not for Play; use PWABuilder/Bubblewrap or a
+    Gradle rebuild for the store). The server-rendered app can't be bundled offline. `FLAG_SECURE` blocks screenshots.
+31. **Email OTP code login** added next to the magic link: inside the APK the email link opens in the browser (session would
+    land there), and Google blocks OAuth in WebViews — so the APK (UA `PetachAndroid`) hides Google and asks for the
+    6-digit code. Supabase email templates in `supabase/email-templates/` must include `{{ .Token }}`.
+32. **Local SMTP sink** (`scripts/dev-stack/smtp-sink.mjs`) captures GoTrue emails into `.stack/mail/` so the real
+    email-code flow is covered by E2E (`tests/e2e/auth.spec.ts`).
